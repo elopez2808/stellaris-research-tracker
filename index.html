@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+<meta name="description" content="Stellaris research tracker: tick off techs, see your odds of drawing each one, and plan your path through vanilla, ACOT and Gigastructures. Load your save or your own mods in the browser.">
+<meta name="theme-color" content="#05080f">
+<meta property="og:title" content="Stellaris Research Tracker">
+<meta property="og:description" content="Track researched techs and see your odds of drawing each one, for vanilla, ACOT, Giga and your own mods.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305080f'/%3E%3Cpath d='M6 26V12l6-6h14v14l-6 6z' fill='none' stroke='%235ec8e5' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23e3b55c'/%3E%3C/svg%3E">
 </head>
 <body>
 <title>Stellaris Research Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 /* Layout: soft-grey shop-style shell — wordmark bar with pill campaign picker, one raised control panel (numbered option groups), then tier panels of raised tech tiles */
 :root{
@@ -368,158 +373,6 @@ html.fs-on .bandtools{top:72px}
 @media (max-width:560px){.imp{display:grid;grid-template-columns:26px 1fr;gap:8px 12px}.imp .pill{width:auto}.imp .imtx{grid-column:2}}
 .umthumb{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:14px;margin-bottom:10px}
 .egrp>.umhelp,.egrp>p.umhelp{flex:none}
-/* M3-SKIN */
-/* ================= Material 3 skin (flat, tonal surfaces) ================= */
-:root{
-  --m-primary:#4355b9;--m-on-primary:#fff;--m-primary-c:#dee0ff;--m-on-primary-c:#00105c;
-  --m-sec-c:#e1e0f9;--m-on-sec-c:#191a2c;--m-ter-c:#fdd7fa;--m-on-ter-c:#2a132a;
-  --m-surface:#fbf8fd;--m-sc-lowest:#ffffff;--m-sc-low:#f5f2f7;--m-sc:#efedf1;--m-sc-high:#e9e7ec;--m-sc-highest:#e4e1e6;
-  --m-on-surface:#1b1b1f;--m-on-sv:#46464f;--m-outline:#767680;--m-outline-v:#c6c5d0;
-  --m-scrim:rgba(0,0,0,.32);--m-hover:rgba(27,27,31,.08);--m-press:rgba(27,27,31,.12);
-  --m-e1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15);--m-e3:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);
-  --fg:var(--m-on-surface);--muted:var(--m-on-sv);--faint:var(--m-outline);--line:var(--m-outline-v);--panel:var(--m-sc-low);
-  --ink:var(--m-primary);--on-ink:var(--m-on-primary);--press:var(--m-sc-highest);--raise-a:var(--m-sc-high);--raise-b:var(--m-sc-high);--edge:transparent;--gloss:transparent;
-  --phy:#2f62c9;--soc:#1f8a55;--eng:#a86a00;--rare:#7a4fc0;--danger:#ba1a1a;--tint-amt:22%;
-  --sh:none;--sh-s:none;
-  --f:"Roboto Flex","Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --m-primary:#bac3ff;--m-on-primary:#08218a;--m-primary-c:#293ca0;--m-on-primary-c:#dee0ff;
-  --m-sec-c:#444559;--m-on-sec-c:#e1e0f9;--m-ter-c:#5c3f5b;--m-on-ter-c:#fdd7fa;
-  --m-surface:#131316;--m-sc-lowest:#0e0e11;--m-sc-low:#1b1b1f;--m-sc:#1f1f23;--m-sc-high:#2a292d;--m-sc-highest:#353438;
-  --m-on-surface:#e4e1e6;--m-on-sv:#c6c5d0;--m-outline:#90909a;--m-outline-v:#46464f;
-  --m-hover:rgba(228,225,230,.08);--m-press:rgba(228,225,230,.12);
-  --phy:#8fb2ff;--soc:#6fd79c;--eng:#ffb95c;--rare:#cbb0ff;--danger:#ffb4ab}}
-:root[data-theme="dark"]{
-  --m-primary:#bac3ff;--m-on-primary:#08218a;--m-primary-c:#293ca0;--m-on-primary-c:#dee0ff;
-  --m-sec-c:#444559;--m-on-sec-c:#e1e0f9;--m-ter-c:#5c3f5b;--m-on-ter-c:#fdd7fa;
-  --m-surface:#131316;--m-sc-lowest:#0e0e11;--m-sc-low:#1b1b1f;--m-sc:#1f1f23;--m-sc-high:#2a292d;--m-sc-highest:#353438;
-  --m-on-surface:#e4e1e6;--m-on-sv:#c6c5d0;--m-outline:#90909a;--m-outline-v:#46464f;
-  --m-hover:rgba(228,225,230,.08);--m-press:rgba(228,225,230,.12);
-  --phy:#8fb2ff;--soc:#6fd79c;--eng:#ffb95c;--rare:#cbb0ff;--danger:#ffb4ab}
-
-body{font-family:var(--f);font-size:15px;letter-spacing:.01em}
-/* no glass: solid tonal surfaces, backdrop stays behind them */
-.panel,.bar,.sheet,.bandtools,.fsearch,.vlog,.pmov{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.panel{background:var(--m-sc-low);border:0;border-radius:28px;box-shadow:none;padding:clamp(20px,3vw,32px);gap:22px}
-.bar{background:var(--m-surface);border-bottom:0;padding-block:12px}
-.wrap{gap:16px;padding-block:16px 70px}
-
-/* type: sentence case, Material scale */
-.mark{text-transform:none;font-weight:500;font-size:22px;letter-spacing:0}
-.markthin{font-weight:400;color:var(--m-on-sv)}
-.eyebrow{text-transform:none;letter-spacing:.1px;font-size:14px;font-weight:500;color:var(--m-primary)}
-h1{text-transform:none;font-size:clamp(30px,4vw,45px);letter-spacing:0;font-weight:400;line-height:1.15}
-h1 b{font-weight:400;color:var(--m-primary)}
-.big{font-size:clamp(30px,4vw,45px);letter-spacing:0}
-.big small{text-transform:none;letter-spacing:.25px;font-size:14px}
-.h2,.bandhead h2{text-transform:none;letter-spacing:0;font-size:clamp(24px,3vw,32px);font-weight:400;line-height:1.2}
-.h2 b,.bandhead h2 b{font-weight:500}
-.olabel,.ehead{text-transform:none}
-.olabel .k,.ehead .k,.egrp .olabel .k{letter-spacing:.1px;font-weight:500;color:var(--m-on-surface)}
-.olabel .n{color:var(--m-primary);font-weight:500;letter-spacing:0}
-.olabel .v,.ehead .v{color:var(--m-on-sv);font-weight:400}
-.state{text-transform:none;letter-spacing:.25px;font-size:14px}
-.meta{text-transform:none;letter-spacing:.4px;font-size:12px}
-.stepper .lbl,.backup .lbl,.pmbox h3,.pmbox h4{text-transform:none;letter-spacing:.1px;font-size:13px;font-weight:500}
-.ccard .eyebrow{font-size:12px}
-
-/* buttons: tonal + filled, no gloss or shadow */
-.raised{background:var(--m-sec-c);color:var(--m-on-sec-c);box-shadow:none;border:0}
-.pill{border-radius:20px;padding:10px 24px;font-weight:500;font-size:14px;letter-spacing:.1px;min-height:40px;display:inline-flex;align-items:center}
-.pill.warn{background:transparent;border:1px solid var(--m-outline);color:var(--danger)}
-.round{width:48px;height:48px;background:transparent;color:var(--m-on-sv)}
-.round:hover{background:var(--m-hover)}
-#addOpen{background:var(--m-primary-c);color:var(--m-on-primary-c);border-radius:16px;width:56px;height:56px}
-.buy{background:var(--m-primary);color:var(--m-on-primary);text-transform:none;letter-spacing:.1px;font-weight:500;font-size:16px;border-radius:28px;padding:8px 8px 8px 24px;min-height:56px}
-.buy .disc{background:color-mix(in srgb,var(--m-on-primary) 18%,transparent);color:var(--m-on-primary);width:40px;height:40px}
-.buy:active,.round:active,.pill:active{box-shadow:none;filter:brightness(.94)}
-.pill:hover,.buy:hover{box-shadow:var(--m-e1)}
-.camp{background:var(--m-sc-high);color:var(--m-on-surface);border-radius:28px}
-.camp select{text-transform:none;letter-spacing:0}
-.camp .ico{background:var(--m-sc-highest);box-shadow:none}
-.linkbtn{color:var(--m-primary)}
-.bcol,.pmx{border:0;background:transparent}
-.bcol:hover,.pmx:hover{background:var(--m-hover)}
-
-/* inputs */
-.search,.txt{border:0;background:var(--m-sc-high);border-radius:28px;min-height:48px}
-.search:focus,.txt:focus{outline:2px solid var(--m-primary);outline-offset:0}
-.stepper{border-color:var(--m-outline-v)}
-.num{border:0;background:var(--m-sc);border-radius:12px}
-
-/* segmented area switch */
-.seg{background:transparent;box-shadow:none;border:1px solid var(--m-outline);padding:0;gap:0;overflow:hidden}
-.seg button{border-radius:0;padding:12px 10px;font-weight:500;font-size:14px;color:var(--m-on-surface)}
-.seg button+button{border-left:1px solid var(--m-outline)}
-.seg .thumb{box-shadow:none!important;background-image:none!important;border-radius:0}
-.seg[data-on] .thumb{--tint:var(--m-sec-c)}
-.seg[data-on=p] .thumb{--tint:color-mix(in srgb,var(--phy) 24%,var(--m-surface))}
-.seg[data-on=s] .thumb{--tint:color-mix(in srgb,var(--soc) 24%,var(--m-surface))}
-.seg[data-on=e] .thumb{--tint:color-mix(in srgb,var(--eng) 24%,var(--m-surface))}
-@media (max-width:560px){.seg{border-radius:20px}.seg button+button{border-left:0;border-top:1px solid var(--m-outline)}}
-.tseg,.aseg{border-color:var(--m-outline);padding:0;gap:0;overflow:hidden}
-.tseg button,.aseg button{border-radius:0;padding:9px 14px;font-weight:500;color:var(--m-on-surface)}
-.tseg button+button,.aseg button+button{border-left:1px solid var(--m-outline)}
-.tseg button[aria-pressed=true],.aseg button[aria-pressed=true]{background:var(--m-sec-c);color:var(--m-on-sec-c);box-shadow:none}
-.aseg button[data-ta=p][aria-pressed=true]{background:color-mix(in srgb,var(--phy) 24%,var(--m-surface))}
-.aseg button[data-ta=s][aria-pressed=true]{background:color-mix(in srgb,var(--soc) 24%,var(--m-surface))}
-.aseg button[data-ta=e][aria-pressed=true]{background:color-mix(in srgb,var(--eng) 24%,var(--m-surface))}
-@media (max-width:520px){.tseg button+button,.aseg button+button{border-left:0}.tseg button:nth-child(2n){border-left:1px solid var(--m-outline)}.tseg button:nth-child(n+3){border-top:1px solid var(--m-outline)}}
-.bandtools{background:var(--m-sc-low)}
-
-/* filter chips: checkmark instead of a switch */
-.chip{border:1px solid var(--m-outline);border-radius:8px;padding:6px 16px;min-height:32px;font-size:14px;font-weight:500;gap:8px;color:var(--m-on-sv)}
-.chips .chip{padding:6px 12px;font-size:14px}
-.chip:hover{background:var(--m-hover)}
-.chip .sw{width:0;height:18px;background:none;box-shadow:none;border-radius:0;overflow:hidden;transition:width .15s}
-.chip .sw::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;border-radius:0;background:none;box-shadow:none;transform:rotate(45deg)}
-.chip[aria-pressed=true]{background:var(--m-sec-c);border-color:var(--m-sec-c);color:var(--m-on-sec-c)}
-.chip[aria-pressed=true] .sw{width:18px;background:none}
-.chip[aria-pressed=true] .sw::after{left:5px;background:none}
-.chip[data-auth][aria-pressed=true]{background:var(--m-sec-c);color:var(--m-on-sec-c);border-color:var(--m-sec-c)}
-
-/* tier jump tiles */
-.size{border:0;background:var(--m-sc);border-radius:12px}
-.size:hover{background:var(--m-sc-high)}
-.size .bar6 i{background:var(--m-outline-v)}
-.size .bar6 i.on{background:var(--m-primary)}
-.size.locked{border:1px dashed var(--m-outline-v);background:transparent}
-
-/* tech cards: filled cards */
-.card{background:var(--m-sc-lowest);box-shadow:none;border-radius:16px;border:0;transition:background-color .15s}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card{background:var(--m-sc-high)}}
-:root[data-theme="dark"] .card{background:var(--m-sc-high)}
-.card:hover{transform:none;box-shadow:none;background:color-mix(in srgb,var(--m-on-surface) 6%,var(--m-sc-lowest))}
-.card.on{background:var(--m-sc);box-shadow:none}
-.card .tick{border:2px solid var(--m-outline);background:transparent;width:28px;height:28px;right:16px;top:16px}
-.card.on .tick{background:var(--m-primary);border-color:var(--m-primary);color:var(--m-on-primary)}
-.card.ready:not(.on)::before{top:16px;bottom:16px;width:4px}
-.card.pressing{box-shadow:0 0 0 2px var(--m-primary)}
-.ticon{border-radius:12px;box-shadow:none}
-.meta .modtag,.pmtag{border-color:var(--m-outline-v);border-radius:6px}
-.offer{background:var(--m-primary);color:var(--m-on-primary);text-transform:none;letter-spacing:.3px;border-radius:6px}
-.beta{color:var(--m-on-ter-c);background:var(--m-ter-c);border:0;border-radius:6px;letter-spacing:.3px;text-transform:none;font-weight:500}
-
-/* misc surfaces */
-.egrp{border-top:1px solid var(--m-outline-v)}
-.ccard{border:0;background:var(--m-sc);border-radius:16px}
-.links a{background:transparent;border:1px solid var(--m-outline);color:var(--m-primary)}
-.sheet{background:var(--m-sc);border-radius:28px;box-shadow:var(--m-e3)}
-.fsearch{background:var(--m-sc-high);box-shadow:var(--m-e3)}
-.fsearch button{border:0}
-.pmov{background:var(--m-scrim)}
-.pmbox{background:var(--m-sc-high);box-shadow:var(--m-e3)}
-.pmsteps li{border:0;background:var(--m-sc);border-radius:12px}
-.pmsteps li.tgt{outline:2px solid var(--m-primary)}
-.vlog{background:var(--m-sc)}
-.imck{border-color:var(--m-outline)}
-.imp.ok .imck{background:var(--m-primary);border-color:var(--m-primary);color:var(--m-on-primary)}
-.imp code{background:var(--m-sc-high)}
-.band.closed{filter:none;opacity:.6}
-.card.wait{filter:saturate(.3)}
-body{margin:0}
-.bar{position:relative;z-index:5}
 /* tiers ahead stay readable; current tier highlighted */
 .band.closed,.band.closed:hover{opacity:1;filter:none}
 .band.current{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ac) 70%,transparent);overflow:hidden}
@@ -541,14 +394,399 @@ body::before{will-change:transform;transform:translateZ(0)}
 .band.current::before{right:auto;width:200%;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 35%,transparent),var(--ac),color-mix(in srgb,var(--ac) 35%,transparent),var(--ac))!important;background-size:100% 100%!important;animation:none}
 @media (prefers-reduced-motion:no-preference){.band.current::before{will-change:transform;animation:curslide 6s linear infinite}}
 @keyframes curslide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* ======================= CONSOLE SKIN =======================
+   Tokens (see DESIGN.md). Dark only, like the game's own UI. */
+:root,:root[data-theme],:root:not([data-theme="light"]){
+  --c-bg:#05080f; --c-s1:#0a111d; --c-s2:#0f1828; --c-s3:#152136; --c-s4:#1b2a44;
+  --c-line:#1e2c45; --c-line2:#2d4064; --c-text:#e4eaf3; --c-text2:#b0bccd; --c-text3:#8794aa;
+  --c-pri:#5ec8e5; --c-pri-ink:#03141b; --c-gold:#e3b55c;
+  --phy:#5aa9ff; --soc:#4fcf86; --eng:#f2a541; --rare:#b892ff; --danger:#ff7a6b;
+  --hdr:64px;
+  /* map the older names the rest of the stylesheet uses */
+  --bg:var(--c-bg); --panel:var(--c-s1); --edge:var(--c-line); --line:var(--c-line); --raise-a:var(--c-s3); --raise-b:var(--c-s3);
+  --gloss:transparent; --press:var(--c-s2); --fg:var(--c-text); --muted:var(--c-text2); --faint:var(--c-text3);
+  --ink:var(--c-pri); --on-ink:var(--c-pri-ink); --sh:none; --sh-s:none; --tint-amt:20%; --glass:100%;
+  --m-primary:var(--c-pri); --m-on-primary:var(--c-pri-ink); --m-primary-c:#12394a; --m-on-primary-c:#cdf3ff;
+  --m-sc:var(--c-s2); --m-sc-low:var(--c-s1); --m-sc-high:var(--c-s3); --m-sc-highest:var(--c-s4); --m-surface:var(--c-s1);
+  --m-on-surface:var(--c-text); --m-on-sv:var(--c-text2); --m-outline:var(--c-line2); --m-outline-v:var(--c-line);
+  --f:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif; --fc:"Barlow Condensed","Barlow",system-ui,sans-serif;
+  --veil:linear-gradient(180deg,rgba(5,8,15,.62),rgba(5,8,15,.86));
+  color-scheme:dark;
+}
+html{background:var(--c-bg)}
+body{margin:0;font-family:var(--f);font-size:15px;line-height:1.5;color:var(--c-text);letter-spacing:0}
+::selection{background:#1e4f63}
+:focus-visible{outline:2px solid var(--c-pri)!important;outline-offset:2px}
+.panel,.bar,.sheet,.bandtools,.fsearch,.vlog,.pmov{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* labels and headings: condensed, uppercase, tracked */
+.eyebrow{font-family:var(--f);text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--c-text3);margin:2px 0 0}
+.h2,.bandhead h2,h1{font-family:var(--fc);text-transform:uppercase;letter-spacing:.06em;font-weight:600;line-height:1.1;color:var(--c-text)}
+.h2 b,.bandhead h2 b{font-weight:600}
+.h2,.bandhead h2{font-size:20px;margin:0}
+.olabel,.ehead,.state,.meta,.stepper .lbl,.backup .lbl,.pmbox h3,.pmbox h4,.size,.seg button,.tseg button,.aseg button,.chip,.pill,.hbtn,.buy,.dhead{font-family:var(--fc);letter-spacing:.05em}
+.olabel{text-transform:uppercase;font-size:13px;gap:10px}
+.olabel .n{display:none}
+.olabel .k,.ehead .k,.egrp .olabel .k{color:var(--c-text3);letter-spacing:.1em;font-weight:600}
+.olabel .v,.ehead .v{color:var(--c-text);font-weight:500;letter-spacing:.04em}
+.olabel .aside{font-family:var(--f);text-transform:none;letter-spacing:0;font-size:13px}
+.state{text-transform:uppercase;font-size:13px;letter-spacing:.06em;color:var(--c-text2)}
+.state b{color:var(--c-text);font-weight:600}
+.lede{font-size:14px;color:var(--c-text2);margin:0}
+
+/* panels: flat, hairline border, bracket marks in two corners */
+.panel{--brk:var(--c-line2);background:
+   linear-gradient(var(--brk),var(--brk)) top left/14px 2px no-repeat,linear-gradient(var(--brk),var(--brk)) top left/2px 14px no-repeat,
+   linear-gradient(var(--brk),var(--brk)) bottom right/14px 2px no-repeat,linear-gradient(var(--brk),var(--brk)) bottom right/2px 14px no-repeat,
+   color-mix(in srgb,var(--c-s1) 94%,transparent);
+  border:1px solid var(--c-line);border-radius:2px;box-shadow:none;padding:20px 22px;gap:16px}
+.band[data-a]{--brk:color-mix(in srgb,var(--ac) 60%,var(--c-line2))}
+
+/* header */
+.bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:10px max(16px,2vw);background:color-mix(in srgb,var(--c-s1) 97%,transparent);border-bottom:1px solid var(--c-line)}
+.mark{font-family:var(--fc);text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:18px;flex:0 0 auto;margin:0;color:var(--c-text)}
+.markthin{font-weight:500;color:var(--c-pri);letter-spacing:.14em;margin-left:4px}
+.camp{background:var(--c-s2);border:1px solid var(--c-line);border-radius:2px;padding:0 4px 0 12px;box-shadow:none;flex:0 1 auto}
+.camp select{text-transform:none;letter-spacing:0;font-size:14px;padding:8px 2px;max-width:220px;color:var(--c-text)}
+.camp select option{background:var(--c-s2)}
+.camp .ico{width:28px;height:28px;background:transparent;box-shadow:none;color:var(--c-text3)}
+.hsearch{position:relative;flex:1 1 320px;max-width:560px;display:flex;align-items:center}
+.hsearch>svg{position:absolute;left:12px;width:16px;height:16px;color:var(--c-text3);pointer-events:none}
+.hsearch .search{flex:1;min-width:0;border:1px solid var(--c-line);background:var(--c-bg);border-radius:2px;padding:9px 12px 9px 36px;min-height:40px;font-size:15px;color:var(--c-text)}
+.hsearch .search::placeholder{color:var(--c-text3)}
+.hsearch .search:focus{border-color:var(--c-pri);outline:none!important}
+.hsearch .qhint{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;background:var(--c-s3);border:1px solid var(--c-line2);padding:8px 12px;font-size:13px;color:var(--c-text2)}
+.right{flex:0 0 auto;gap:6px;margin-left:auto}
+.round{width:40px;height:40px;border-radius:2px;background:transparent;border:1px solid var(--c-line);color:var(--c-text2)}
+.round:hover,.hbtn:hover{border-color:var(--c-line2);color:var(--c-text);background:var(--c-s2)}
+.round svg{width:18px;height:18px}
+#addOpen{background:transparent;color:var(--c-text2);border-radius:2px;width:40px;height:40px}
+.hbtn{border:1px solid var(--c-line);background:transparent;color:var(--c-text2);border-radius:2px;padding:0 14px;height:40px;font-size:14px;text-transform:uppercase;font-weight:600}
+#sideBtn{display:none}
+@media (max-width:1099px){#sideBtn{display:inline-block}}
+@media (max-width:720px){
+  .bar{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
+  .mark{font-size:16px}
+  .camp{order:2;flex:1 1 140px}.camp select{max-width:none;flex:1}
+  .right{order:3}
+  .hsearch{order:4;flex:1 1 100%;max-width:none}
+  .round,#addOpen,.hbtn{height:38px}.round,#addOpen{width:38px}
+}
+.sheet{position:fixed;top:calc(var(--hdr) + 8px);right:16px;z-index:45;width:min(560px,calc(100vw - 32px));margin:0;background:var(--c-s2);border:1px solid var(--c-line2);border-radius:2px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.backup{border-top-color:var(--c-line)}
+.txt{background:var(--c-bg);border:1px solid var(--c-line);border-radius:2px;color:var(--c-text);padding:9px 12px}
+
+/* buttons */
+.raised{background:var(--c-s3);color:var(--c-text);box-shadow:none;border:1px solid var(--c-line2)}
+.pill{border-radius:2px;padding:8px 16px;font-size:14px;font-weight:600;text-transform:uppercase;min-height:38px;display:inline-flex;align-items:center;letter-spacing:.06em}
+.pill:hover{border-color:var(--c-pri);color:#fff}
+.pill.warn{background:transparent;border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);color:var(--danger)}
+.pill:active,.round:active,.buy:active{box-shadow:none;filter:brightness(.92)}
+.linkbtn{color:var(--c-pri);text-decoration-color:color-mix(in srgb,var(--c-pri) 45%,transparent)}
+.buy{flex:0 0 auto;background:transparent;border:1px solid var(--c-line2);color:var(--c-text);border-radius:2px;min-height:40px;padding:6px 8px 6px 14px;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;gap:10px}
+.buy:hover{border-color:var(--c-pri)}
+.buy .disc{width:26px;height:26px;border-radius:2px;background:var(--c-s3);color:var(--c-pri)}
+.buy .disc svg{width:15px;height:15px}
+.stepper{border:1px solid var(--c-line);border-radius:2px;padding:2px 6px}
+.stepper button{width:32px;height:32px;border-radius:2px;color:var(--c-text2)}
+.stepper button:hover{background:var(--c-s3);color:var(--c-text)}
+.stepper output{font-size:17px}
+.cta{gap:10px;padding-top:0;justify-content:flex-start}
+
+/* shell: side panel + main column */
+.shell{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:16px;max-width:1680px;margin:0 auto;padding:16px max(16px,2vw) 60px;align-items:start}
+.wrap.main{max-width:none;margin:0;padding:0;gap:16px;min-width:0}
+.side{position:sticky;top:calc(var(--hdr) + 16px);max-height:calc(100vh - var(--hdr) - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--c-line2) transparent}
+.side .panel{padding:16px}
+.sidehead{display:none}
+.side .imp{display:grid;grid-template-columns:22px 1fr;gap:6px 10px;align-items:start}
+.side .imp .pill{width:auto;grid-column:2;justify-self:start}
+.side .imp .imtx{grid-column:2}
+.side .imck{grid-row:1;width:22px;height:22px;margin-top:8px}
+.side .nums{grid-template-columns:1fr 1fr;gap:6px}
+.side .num{flex-direction:column;align-items:stretch;gap:2px;padding:6px 8px;font-size:12px}
+.side .num .stepper{justify-content:space-between}
+.side .chips.eth{grid-template-columns:1fr 1fr}
+.side .bandhead{align-items:baseline}
+@media (max-width:1099px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;z-index:60;top:0;left:0;bottom:0;width:min(420px,92vw);max-height:none;padding:12px;background:var(--c-bg);border-right:1px solid var(--c-line2);transform:translateX(-102%);transition:transform .22s ease}
+  body.side-open .side{transform:none}
+  .sidehead{display:flex;align-items:center;justify-content:space-between;font-family:var(--fc);text-transform:uppercase;letter-spacing:.1em;font-weight:600;padding:4px 2px 8px;position:sticky;top:-12px;background:var(--c-bg);z-index:2}
+  .scrim:not([hidden]){position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.55)}
+  html.side-lock{overflow:hidden}
+}
+@media (min-width:1100px){.scrim{display:none!important}}
+
+/* how-to: a slim strip until opened */
+.howto{padding:12px 18px;gap:12px}
+.howto summary{align-items:center;gap:12px;flex-wrap:nowrap}
+.howto summary .eyebrow{flex-basis:auto;color:var(--c-gold);font-family:var(--fc);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin:0}
+.howto summary .h2{font-size:16px;color:var(--c-text2)}
+.howto summary .chev{font-size:20px;color:var(--c-text3)}
+.steps{color:var(--c-text2);font-size:15px;max-width:80ch}
+.steps b,.steps em{color:var(--c-text)}
+
+/* hero: compact title row */
+.hero-panel{gap:14px}
+.hero{align-items:flex-end;gap:12px}
+h1{font-size:clamp(24px,2.6vw,32px);margin:2px 0 0;letter-spacing:.06em}
+h1 b{display:inline;color:var(--ac,var(--c-pri));font-weight:600}
+.big{font-family:var(--fc);font-size:clamp(28px,3vw,36px);letter-spacing:.02em;font-weight:600}
+.big small{font-family:var(--fc);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--c-text3);margin-top:2px}
+.h1beta,.beta{font-family:var(--fc);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 7px;border-radius:2px;border:1px solid color-mix(in srgb,var(--c-gold) 55%,transparent);color:var(--c-gold);background:transparent;vertical-align:middle;margin-left:4px}
+#modLabel{font-family:var(--fc);text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--c-text3)}
+.dataver{font-size:12.5px;color:var(--c-text3);margin:-4px 0 0}
+.dataver b{color:var(--c-text2);font-weight:500}
+
+/* area tabs */
+.seg{border:1px solid var(--c-line);background:var(--c-bg);border-radius:2px;padding:0;gap:0;box-shadow:none;overflow:hidden}
+.seg button{border-radius:0;padding:10px;font-size:15px;font-weight:600;text-transform:uppercase;color:var(--c-text2)}
+.seg button+button{border-left:1px solid var(--c-line)}
+.seg button .c{font-family:var(--f);letter-spacing:0;text-transform:none;color:var(--c-text3)}
+.seg .thumb{border-radius:0!important;box-shadow:none!important;background-image:none!important}
+.seg[data-on=p] .thumb{--tint:color-mix(in srgb,var(--phy) 22%,var(--c-bg));box-shadow:inset 0 -2px 0 var(--phy)!important}
+.seg[data-on=s] .thumb{--tint:color-mix(in srgb,var(--soc) 22%,var(--c-bg));box-shadow:inset 0 -2px 0 var(--soc)!important}
+.seg[data-on=e] .thumb{--tint:color-mix(in srgb,var(--eng) 22%,var(--c-bg));box-shadow:inset 0 -2px 0 var(--eng)!important}
+@media (max-width:560px){.seg{border-radius:2px}.seg button+button{border-left:0;border-top:1px solid var(--c-line)}}
+
+/* tier jump row */
+.sizes{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.size{border:1px solid var(--c-line);background:var(--c-s2);border-radius:2px;padding:8px 6px;gap:4px;font-size:16px;font-weight:600}
+.size:hover{border-color:var(--c-line2);background:var(--c-s3)}
+.size .s{font-family:var(--f);letter-spacing:0;font-size:12px;color:var(--c-text3);font-weight:400}
+.size .bar6 i{background:var(--c-line2);height:3px;border-radius:0}
+.size .bar6 i.on{background:var(--c-pri)}
+.size.done{opacity:1}.size.done .s{color:var(--c-pri)}
+.size.locked{border-style:dashed;background:transparent;color:var(--c-text3)}
+.size.cur{outline:0;border-color:var(--c-gold);background:color-mix(in srgb,var(--c-gold) 12%,var(--c-s2));color:var(--c-text)}
+.size.cur .s{color:var(--c-gold);font-weight:600}
+
+/* chips (filters + empire toggles) */
+.chip{border:1px solid var(--c-line);background:transparent;border-radius:2px;padding:6px 12px;min-height:34px;font-size:14px;font-weight:500;gap:8px;color:var(--c-text2);letter-spacing:.03em}
+.chips .chip{padding:5px 10px;font-size:13.5px;min-height:30px}
+.chip:hover{border-color:var(--c-line2);color:var(--c-text)}
+.chip .sw{width:12px;height:12px;border-radius:1px;background:transparent;border:1px solid var(--c-line2);box-shadow:none;overflow:visible;transition:none;flex:none}
+.chip .sw::after{content:"";position:absolute;inset:2px;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none;left:2px;top:2px;width:auto;height:auto}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--c-pri) 14%,transparent);border-color:color-mix(in srgb,var(--c-pri) 55%,transparent);color:var(--c-text)}
+.chip[aria-pressed=true] .sw{border-color:var(--c-pri);width:12px}
+.chip[aria-pressed=true] .sw::after{background:var(--c-pri);left:2px}
+.chip[data-auth][aria-pressed=true]{background:color-mix(in srgb,var(--c-pri) 14%,transparent);color:var(--c-text);border-color:color-mix(in srgb,var(--c-pri) 55%,transparent)}
+.filters{gap:6px}
+
+/* empire groups */
+.egrp{border-top:1px solid var(--c-line);padding-top:10px;gap:8px}
+.ehead{font-size:13px;padding:2px 0}
+.ehead .chev{font-size:16px;color:var(--c-text3)}
+.num{border:1px solid var(--c-line);background:var(--c-s2);border-radius:2px;color:var(--c-text2)}
+.stepper.sm button{width:28px;height:28px}
+.search.sm{border:1px solid var(--c-line);background:var(--c-bg);border-radius:2px;color:var(--c-text);padding:7px 10px}
+.ethnote,.umhelp{color:var(--c-text3)}
+.imck{border-color:var(--c-line2);border-radius:2px}
+.imp.ok .imck{background:var(--soc);border-color:var(--soc);color:#04140b}
+.imp code{background:var(--c-bg);border:1px solid var(--c-line);border-radius:2px;color:var(--c-text2)}
+.imst{color:var(--c-text3)}
+
+/* the draw board */
+#draw{gap:12px}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dcol{--ac:var(--phy);border:1px solid var(--c-line);background:var(--c-bg);border-top:2px solid var(--ac);min-width:0;display:flex;flex-direction:column}
+.dcol[data-a=s]{--ac:var(--soc)}.dcol[data-a=e]{--ac:var(--eng)}
+.dcol.cur{border-color:color-mix(in srgb,var(--ac) 45%,var(--c-line));border-top-color:var(--ac)}
+.dhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px 8px;text-transform:uppercase;font-weight:600;font-size:16px;color:var(--c-text)}
+.dhead .dot{width:8px;height:8px;background:var(--ac);display:inline-block;align-self:center}
+.dsub{font-family:var(--f);text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px;color:var(--c-text3);flex-basis:100%}
+.dlist{list-style:none;margin:0;padding:0 6px 6px}
+.drow{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) 74px;align-items:center;gap:10px;padding:6px;border:0;background:transparent;color:var(--c-text);text-align:left;border-radius:2px;cursor:pointer}
+.drow:hover{background:var(--c-s2)}
+.drow .ticon{width:30px;height:30px;border-radius:2px}
+.dn{min-width:0;font-weight:500;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+.dn small{display:block;font-size:12px;color:var(--c-text3);font-weight:400}
+.dn small .r{color:var(--rare)}.dn small .d{color:var(--danger)}.dn small .o{color:var(--c-gold)}
+.dp{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-family:var(--fc);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.dp i{display:block;height:3px;background:var(--ac);align-self:stretch;max-width:100%}
+.dp i{transform-origin:right}
+.dmore{margin:0 12px 10px;align-self:flex-start;border:0;background:none;color:var(--c-pri);font-size:13px;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.dempty{padding:6px 12px 12px;color:var(--c-text3);font-size:13.5px}
+@media (max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}.dcol:not(.cur){display:none}}
+.card.flash{animation:cflash 1.4s ease}
+@keyframes cflash{0%,40%{box-shadow:inset 0 0 0 2px var(--c-gold)}100%{box-shadow:inset 0 0 0 1px var(--c-line)}}
+
+/* tiers */
+.band{gap:14px}
+.band .bandhead{column-gap:16px}
+.bandhead h2{font-size:22px}
+.band.done .bandhead .state b{color:var(--c-pri)}
+.band.closed{opacity:1;filter:none}
+.bcol{border:1px solid var(--c-line);border-radius:2px;background:transparent;color:var(--c-text2)}
+.band .bandhead .bcol{width:34px;height:34px;top:14px;right:14px}
+.band.current{box-shadow:none;border-color:color-mix(in srgb,var(--c-gold) 55%,var(--c-line))}
+.band.current::before{height:2px;background:linear-gradient(90deg,var(--c-gold),transparent 30%,var(--c-gold) 50%,transparent 80%,var(--c-gold))!important}
+.band.current::after{background:radial-gradient(90% 50% at 0% 0%,color-mix(in srgb,var(--c-gold) 7%,transparent),transparent 60%)}
+.curtag{background:transparent;border:1px solid var(--c-gold);color:var(--c-gold)!important;border-radius:2px;font-family:var(--fc);text-transform:uppercase;letter-spacing:.1em;font-size:11px;padding:1px 7px}
+.bandtools{top:calc(var(--hdr) + 8px);background:var(--c-s1);border:1px solid var(--c-line);border-radius:2px;padding:4px;margin:-4px}
+html.fs-on .bandtools{top:calc(var(--hdr) + 8px)}
+.tseg,.aseg{border:1px solid var(--c-line);border-radius:2px;padding:0;gap:0;overflow:hidden}
+.tseg button,.aseg button{border-radius:0;padding:7px 12px;font-size:13.5px;font-weight:600;text-transform:uppercase;color:var(--c-text2)}
+.tseg button+button,.aseg button+button{border-left:1px solid var(--c-line)}
+.tseg button[aria-pressed=true],.aseg button[aria-pressed=true]{background:var(--c-s4);color:var(--c-text);box-shadow:none}
+.aseg button[data-ta=p][aria-pressed=true]{background:color-mix(in srgb,var(--phy) 22%,var(--c-s1))}
+.aseg button[data-ta=s][aria-pressed=true]{background:color-mix(in srgb,var(--soc) 22%,var(--c-s1))}
+.aseg button[data-ta=e][aria-pressed=true]{background:color-mix(in srgb,var(--eng) 22%,var(--c-s1))}
+@media (max-width:520px){.tseg button+button,.aseg button+button{border-left:0}.tseg button:nth-child(2n){border-left:1px solid var(--c-line)}.tseg button:nth-child(n+3){border-top:1px solid var(--c-line)}.bandtools{border-radius:2px}}
+
+/* tech cards: compact, chamfered corner, readable when out of the draw */
+.grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:8px}
+.card{background:var(--c-s2);border:0;box-shadow:inset 0 0 0 1px var(--c-line);border-radius:0;padding:12px 48px 12px 14px;gap:4px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);transition:background-color .12s}
+.card:hover{transform:none;background:var(--c-s3);box-shadow:inset 0 0 0 1px var(--c-line2)}
+.card.on{background:color-mix(in srgb,var(--c-pri) 7%,var(--c-s1));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-pri) 30%,var(--c-line))}
+.card.on .nm{color:var(--c-text2)}
+.card.wait{opacity:1;filter:none;background:var(--c-s1);box-shadow:inset 0 0 0 1px var(--c-line)}
+.card.wait .nm{color:var(--c-text2)}
+.card.wait .ticon{filter:saturate(.25) brightness(.85)}
+.card.ready:not(.on)::before{left:0;top:0;bottom:0;width:3px;border-radius:0;background:var(--ac)}
+.card .tick{width:22px;height:22px;right:12px;top:12px;border:1px solid var(--c-line2);border-radius:2px;background:transparent}
+.card .tick svg{width:13px;height:13px}
+.card.on .tick{background:var(--c-pri);border-color:var(--c-pri);color:var(--c-pri-ink)}
+.card.pressing{box-shadow:inset 0 0 0 2px var(--c-gold)}
+.nm{font-size:15.5px;font-weight:600;letter-spacing:0}
+.meta{font-size:11.5px;letter-spacing:.08em;color:var(--c-text3);text-transform:uppercase}
+.meta .modtag{border-color:var(--c-line2);border-radius:2px;color:var(--c-text2)}
+.ticon{width:36px;height:36px;border-radius:2px;background:#0b1424;box-shadow:inset 0 0 0 1px var(--c-line)}
+.nmrow{gap:10px}
+.odds{font-size:13px;color:var(--c-text2)}
+.odds b{font-family:var(--fc);font-size:22px;font-weight:600;color:var(--c-text);letter-spacing:.01em}
+.card.ready .odds b{color:var(--ac)}
+.odds.muted,.pre,.un,.mod{color:var(--c-text3);font-size:12.5px}
+.mod.up{color:var(--soc)}.mod.down{color:var(--danger)}
+.pre em{color:var(--c-text2)}
+.pre i{color:var(--c-text3)}
+.offer{background:var(--c-gold);color:#1a1205;border-radius:2px;font-family:var(--fc);letter-spacing:.08em}
+.meta .r{color:var(--rare)}.meta .d{color:var(--danger)}
+
+/* credits, footer, overlays */
+.cgrid{gap:10px}
+.ccard{background:var(--c-s2);border:1px solid var(--c-line);border-radius:2px}
+.links a{background:transparent;border:1px solid var(--c-line2);color:var(--c-text);border-radius:2px}
+.links a:hover{border-color:var(--c-pri)}
+.umthumb{border-radius:2px}
+.appver{color:var(--c-text3);text-shadow:none}
+.appver b{color:var(--c-text2)}
+.vlog{background:var(--c-s1);border:1px solid var(--c-line);border-radius:2px}
+.wrap>.note,.main>.note{color:var(--c-text3);text-shadow:none}
+.pmov{background:rgba(2,5,10,.72)}
+.pmbox{background:var(--c-s1);border:1px solid var(--c-line2)}
+.pmsteps li{background:var(--c-s2);border:1px solid var(--c-line);border-radius:2px}
+.pmsteps li.tgt{outline:0;border-color:var(--c-gold)}
+.pmtick,.pmx{border-radius:2px}
+.fsearch{display:none!important}
+.band,.card,#draw,#hero,#howto{scroll-margin-top:calc(var(--hdr) + 14px)}
+/* ---- refinements after first look ---- */
+.bar{background:var(--c-s1)}
+.sizes{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.dsub{flex-basis:auto}
+.side .lede{display:none}
+.side .eyebrow{font-size:12.5px}
+/* import status: small lights, not checkboxes */
+.side .imp{grid-template-columns:12px 1fr}
+.imck{width:10px!important;height:10px!important;border-radius:50%!important;border:1px solid var(--c-text3)!important;background:transparent;margin-top:14px!important}
+.imck svg{display:none}
+.imp.ok .imck{background:var(--soc)!important;border-color:var(--soc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--soc) 22%,transparent)}
+.imp code{word-break:normal;overflow-wrap:anywhere}
+.imp.ok .imst{color:var(--soc);font-style:normal;font-weight:500}
+@media (max-width:720px){
+  .bar{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"mark . btns" "camp search search";gap:8px}
+  .mark{grid-area:mark;align-self:center}
+  .right{grid-area:btns;gap:4px}
+  .camp{grid-area:camp;order:0;max-width:44vw}
+  .hsearch{grid-area:search;order:0}
+  .hsearch .search{font-size:16px}
+  .hero{flex-direction:column;align-items:flex-start;gap:4px}
+  .big{text-align:left;display:flex;align-items:baseline;gap:8px;font-size:24px}
+  .big small{display:inline;margin:0}
+  h1{font-size:24px}
+  .bandtools{position:static;margin:0;padding:0;border:0;background:transparent;flex-direction:column;align-items:stretch;gap:6px}
+  .tseg{display:flex;flex-wrap:nowrap}
+  .tseg button{flex:1;padding:8px 4px;font-size:12.5px}
+  .tseg button:nth-child(n){border-left:1px solid var(--c-line);border-top:0}
+  .tseg button:first-child{border-left:0}
+  .aseg button{font-size:12.5px;padding:8px 4px}
+  .band .bandhead .state{flex-basis:100%}
+  .panel{padding:16px 14px}
+  .shell{padding:12px 10px 50px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:720px){
+  .bar{grid-template-columns:minmax(0,42%) minmax(0,1fr) auto;grid-template-areas:"mark mark btns" "camp search search"}
+  .mark{font-size:15px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .markthin{letter-spacing:.08em}
+  .camp{max-width:none;min-width:0}
+  .hbtn{padding:0 10px;font-size:13px}
+  .tseg{display:grid;grid-template-columns:1fr 1fr}
+  .tseg button{padding:8px 4px}
+  .tseg button:nth-child(n){border-left:0;border-top:0}
+  .tseg button:nth-child(2n){border-left:1px solid var(--c-line)}
+  .tseg button:nth-child(n+3){border-top:1px solid var(--c-line)}
+  .aseg button{gap:5px;letter-spacing:.02em}
+}
+.hsearch{flex:1 1 180px;min-width:0}
+.camp{min-width:0}
+@media (max-width:900px) and (min-width:721px){.camp select{max-width:150px}.mark{font-size:16px;letter-spacing:.1em}}
+@media (max-width:430px){.markthin{display:none}}
+/* ---- accessibility & touch pass (ui-ux-pro-max audit) ---- */
+.shell{grid-template-areas:"side main"}
+.side{grid-area:side}.wrap.main{grid-area:main}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--c-pri);color:var(--c-pri-ink);padding:10px 14px;font-family:var(--fc);font-weight:700;text-transform:uppercase;letter-spacing:.08em;text-decoration:none;border-radius:2px}
+.skip:focus{top:10px}
+#main:focus,#side:focus{outline:none}
+html{scroll-padding-top:calc(var(--hdr) + 72px)}
+@media (max-width:720px){html{scroll-padding-top:calc(var(--hdr) + 16px)}}
+.side{max-height:calc(100dvh - var(--hdr) - 32px)}
+/* minimum text size 12px */
+.meta,.dn small,.size .s,.dataver,.imp code,.ccard .eyebrow,.stepper .lbl,.backup .lbl,.curtag,.h1beta,.beta,.meta .modtag,.pmtag{font-size:12px}
+.odds b,.big,.stepper output,.size{font-variant-numeric:tabular-nums}
+.linkbtn{padding:3px 2px;display:inline-block;min-height:24px}
+.howto summary{min-height:32px}
+/* phones and other touch screens: 44px targets, 16px form text (no iOS zoom) */
+@media (pointer:coarse){
+  .chip,.chips .chip,.pill,.hbtn,.round,#addOpen,.tseg button,.aseg button,.seg button,.buy,.ehead,.drow,.dmore,.links a{min-height:44px}
+  .round,#addOpen{width:44px;height:44px}.hbtn{height:44px}
+  .band .bandhead .bcol{width:44px;height:44px;top:10px;right:10px}
+  .stepper button,.stepper.sm button{width:40px;height:40px}
+  .chips{gap:8px}.filters{gap:8px}
+  .card .tick{width:28px;height:28px}
+}
+@media (max-width:720px){input,select,textarea,.camp select,.search.sm,.txt{font-size:16px!important}}
+/* notches and rounded corners (viewport-fit=cover) */
+.bar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.shell{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(50px,env(safe-area-inset-bottom))}
+@media (max-width:1099px){.side{padding-left:max(12px,env(safe-area-inset-left));padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.side{transition:none}.card.flash{animation:none;box-shadow:inset 0 0 0 2px var(--c-gold)}}
+html{scroll-padding-top:calc(var(--hdr) + 84px)}
+@media (max-width:720px){html{scroll-padding-top:calc(var(--hdr) + 16px)}}
+@media (pointer:coarse){
+  .camp{min-height:44px}.camp select{min-height:42px}
+  .howto summary,.appver summary{min-height:44px;display:flex;align-items:center}
+  .linkbtn{min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
+  .stepper button{width:44px;height:44px}
+}
+.bandtools{margin:0 -4px}
+.kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--fc);font-size:12px;color:var(--c-text3);border:1px solid var(--c-line2);border-radius:2px;padding:1px 7px;pointer-events:none}
+.hsearch .search:focus~.kbd,.hsearch .search:not(:placeholder-shown)~.kbd{display:none}
+@media (pointer:coarse),(max-width:720px){.kbd{display:none}}
 </style>
+<a class="skip" href="#main">Skip to the tech tree</a>
+<a class="skip" href="#side">Skip to empire setup</a>
 <header class="bar">
   <p class="mark">Stellaris <span class="markthin">Research</span></p>
   <label class="camp raised" for="camp" title="Switch campaign">
     <select id="camp" aria-label="Campaign"></select>
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5.2" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-22 12 12)"/></svg></span>
   </label>
+  <div class="hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input class="search" type="text" id="q" placeholder="Search techs, unlocks, categories…" aria-label="Search techs"><kbd class="kbd" aria-hidden="true">/</kbd>
+    <div class="qhint" id="qhint" role="status" aria-live="polite" hidden></div></div>
   <div class="right">
+    <button class="hbtn" id="sideBtn" aria-controls="side" aria-expanded="false">Empire</button>
     <button class="round raised" id="helpBtn" aria-label="How to use" title="How to use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 1 1 4.2 2.7c-.9.4-1.4 1.1-1.4 2.1v.4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>
     <button class="round raised" id="addOpen" aria-label="New campaign" title="New campaign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="round raised" id="menuBtn" aria-label="Campaign options" aria-expanded="false" title="Campaign options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg></button>
@@ -564,24 +802,26 @@ body::before{will-change:transform;transform:translateZ(0)}
     <button class="pill raised" id="fSave">Save campaign to file</button>
     <label class="pill raised" for="fLoad">Load campaign file</label>
     <input type="file" id="fLoad" accept=".json,application/json" hidden>
-    <span class="status" id="fMsg"></span>
+    <span class="status" id="fMsg" role="status" aria-live="polite"></span>
   </div>
   <div class="backup">
     <span class="lbl">Backup</span>
     <button class="pill raised" id="bkCopy">Copy backup code</button>
     <input class="txt" type="text" id="bkIn" placeholder="Paste a backup code to restore" style="flex:1 1 220px">
     <button class="pill raised" id="bkRestore">Restore</button>
-    <span class="status" id="bkMsg"></span>
+    <span class="status" id="bkMsg" role="status" aria-live="polite"></span>
   </div>
 </div>
 
-<div class="wrap">
-  <details class="panel howto" id="howto" open>
-    <summary><span class="eyebrow">New here?</span><span class="h2">How to <b>use it</b></span><span class="chev" aria-hidden="true">+</span></summary>
+<div class="shell">
+<main class="wrap main" id="main" tabindex="-1">
+  <details class="panel howto" id="howto">
+    <summary><span class="eyebrow">New here?</span><span class="h2">How to use the tracker</span><span class="chev" aria-hidden="true">+</span></summary>
     <ol class="steps">
-      <li><b>Pick an area.</b> Tap Physics, Society or Engineering, or drag the slider between them.</li>
-      <li><b>Tick off what you've researched.</b> Quickest way: press <em>Load a save file…</em> just below this guide and pick your save; your research, ethics, civics, origin, traditions, perks and more are filled in for you. Otherwise Tap a tech card to mark it done; tap again to undo. Starting a new game? Press <em>Mark starting techs</em> first. Long-press a card (or right-click it on a computer) to see every step to that tech and how to improve your odds of getting it.</li>
-      <li><b>Describe your empire.</b> In <em>Your empire</em>, set the year, planets, starbases, authority, ethics, civics, origin and the DLC and mods you play with. As you play, add the traditions and ascension perks you adopt under <em>In-game choices</em>. Every card's odds update as you go. Playing with other mods? Below this guide, press <em>Add Workshop mods…</em> and pick your Workshop folder (or one mod's folder) to add their techs, then <em>Match my launcher…</em> and pick your Stellaris documents folder so the same mods are on, in the same order. Not playing with ACOT or Giga? Switch it off under <em>Mods</em> and its techs, tiers, civics, origins, traditions, perks and situations are hidden.</li>
+      <li><b>Pick an area.</b> Tap Physics, Society or Engineering at the top of the tree, or on any tier.</li>
+      <li><b>Tick off what you've researched.</b> Quickest way: press <em>Load a save file…</em> in <em>Empire setup</em> (the left panel, or the <em>Empire</em> button on smaller screens) and pick your save; your research, ethics, civics, origin, traditions, perks and more are filled in for you. Otherwise Tap a tech card to mark it done; tap again to undo. Starting a new game? Press <em>Mark starting techs</em> first. Long-press a card (or right-click it on a computer) to see every step to that tech and how to improve your odds of getting it.</li>
+      <li><b>Describe your empire.</b> In <em>Your empire</em>, set the year, planets, starbases, authority, ethics, civics, origin and the DLC and mods you play with. As you play, add the traditions and ascension perks you adopt under <em>In-game choices</em>. Every card's odds update as you go. Playing with other mods? In <em>Empire setup</em>, press <em>Add Workshop mods…</em> and pick your Workshop folder (or one mod's folder) to add their techs, then <em>Match my launcher…</em> and pick your Stellaris documents folder so the same mods are on, in the same order. Not playing with ACOT or Giga? Switch it off under <em>Mods</em> and its techs, tiers, civics, origins, traditions, perks and situations are hidden.</li>
+      <li><b>Check the draw.</b> <em>In the draw</em> lists what each area can offer on your next pick, most likely first; select one to jump to its card.</li>
       <li><b>Read the odds.</b> The big % on each card is the chance that tech shows up among your next research options in that area. <em>Boosted</em> and <em>Reduced</em> list the modifiers working on it now; <em>Could boost</em> shows what would raise it.</li>
       <li><b>Watch the tiers.</b> A tier opens once you've researched enough techs in the tier below (6 in vanilla; ACOT's tiers 6 to 10 need 2 or 4). Techs you can't be offered yet are greyed with the reason. Finished tiers stay open, and the tier you're working on is highlighted. Tap a tier's heading to collapse or expand it; tiers that haven't opened start collapsed.</li>
       <li><b>Filter.</b> Use search and the switches at the top, or the pills on each tier, to see only what's in the draw, what's left, or what you've done. Each tier also has Physics, Society and Engineering buttons so you can switch area without scrolling back up.</li>
@@ -590,18 +830,7 @@ body::before{will-change:transform;transform:translateZ(0)}
     <p class="note left">Odds are estimates built from the game's own research weights. Events, special projects, debris and a few rare situations aren't modelled, and other mods you run can change things.</p>
   </details>
 
-  <section class="panel" id="imports">
-    <div class="bandhead"><div><p class="eyebrow">Optional · read in your browser, nothing is uploaded</p><h2>Bring in your <b>game</b></h2></div></div>
-    <div class="imprt">
-      <div class="imp" id="imp_sv"><span class="imck" id="ck_sv" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"/></svg></span><label class="pill raised" for="svIn">Load a save file…</label><input type="file" id="svIn" accept=".sav" hidden><span class="imtx"><span class="umhelp">Pick a <b>.sav</b> from <code>Documents/Paradox Interactive/Stellaris/save games</code>. Fills in your research, empire, traditions, perks and current options.</span><span class="imst" id="st_sv">Not loaded yet</span></span></div>
-      <div class="imp" id="imp_ws"><span class="imck" id="ck_ws" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"/></svg></span><label class="pill raised" for="umIn">Add Workshop mods…</label><input type="file" id="umIn" webkitdirectory directory multiple hidden><span class="imtx"><span class="umhelp">Pick your Steam Workshop folder for Stellaris, <code>steamapps/workshop/content/281990</code>, or one mod's folder inside it. Adds the mods' techs to the tree.</span><span class="imst" id="st_ws">Not loaded yet</span></span></div>
-      <div class="imp" id="imp_ln"><span class="imck" id="ck_ln" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"/></svg></span><label class="pill raised" for="umIn2">Match my launcher…</label><input type="file" id="umIn2" webkitdirectory directory multiple hidden><span class="imtx"><span class="umhelp">Pick <code>Documents/Paradox Interactive/Stellaris</code>. Switches mods on or off and sets the load order to match your launcher. Add your Workshop mods first.</span><span class="imst" id="st_ln">Not loaded yet</span></span></div>
-    </div>
-    <p class="ummsg" id="umMsg" hidden></p>
-    <p class="svnote" id="svNote" hidden></p>
-  </section>
-
-  <section class="panel">
+  <section class="panel hero-panel" id="hero">
     <div>
       <p class="eyebrow" id="modLabel">Tech tracker · Vanilla · ACOT + Giga</p>
       <div class="hero">
@@ -613,7 +842,7 @@ body::before{will-change:transform;transform:translateZ(0)}
     <p class="dataver" title="The game and mod files this tracker's techs, odds and names were read from">Data from <b>Stellaris v4.5.2</b> <span>(Cygnus)</span><span id="dvA"> · <b>Ancient Cache of Technologies</b> <span>(Workshop update 29 Sep 2026)</span></span><span id="dvG"> · <b>Gigastructural Engineering &amp; More 3.40.4</b> <span>(for 4.5, updated 7 Oct 2026)</span></span><span id="dvU"></span></p>
 
     <div class="opt">
-      <div class="olabel"><span class="n">01</span><span class="k">Area</span><span class="v" id="areaV">Physics</span><span class="aside status" id="saveStatus">Loading…</span></div>
+      <div class="olabel"><span class="n">01</span><span class="k">Area</span><span class="v" id="areaV">Physics</span><span class="aside status" id="saveStatus" role="status" aria-live="polite">Loading…</span></div>
       <div class="seg" id="seg"></div>
     </div>
 
@@ -625,9 +854,7 @@ body::before{will-change:transform;transform:translateZ(0)}
     <div class="opt">
       <div class="olabel"><span class="n">03</span><span class="k">Filter</span><span class="v" id="filterV">All techs</span></div>
       <div class="filters">
-        <input class="search" type="text" id="q" placeholder="Search techs, unlocks or categories" aria-label="Search techs">
-        <div class="qhint" id="qhint" hidden></div>
-        <button class="chip" id="hideDone" aria-pressed="false"><span class="sw"></span>Hide researched</button>
+                        <button class="chip" id="hideDone" aria-pressed="false"><span class="sw"></span>Hide researched</button>
         <button class="chip" id="hideRare" aria-pressed="false"><span class="sw"></span>Hide rare &amp; dangerous</button>
         <button class="chip" id="readyOnly" aria-pressed="false"><span class="sw"></span>In the draw now</button>
         <button class="chip" id="byOdds" aria-pressed="true"><span class="sw"></span>Most likely first</button>
@@ -643,21 +870,17 @@ body::before{will-change:transform;transform:translateZ(0)}
       </div>
       <button class="buy raised" id="starting"><span>Mark starting techs</span><span class="disc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
     </div>
-    <p class="svnote" id="svNote" hidden></p>
   </section>
 
-  <section class="panel" id="empire">
-    <div class="bandhead"><div><p class="eyebrow">Sets the research odds · saved per campaign</p><h2>Your <b>empire</b></h2></div><div class="state"><b id="optsNote">3 options per area</b></div></div>
-    <p class="lede" style="margin:0">Each tech's chance comes from its research weight and the game's modifiers for it. Set what's true for your empire, and the odds on every card update. Techs you've researched are counted automatically.</p>
-    <div id="empireBody"></div>
-    <div><button class="pill raised warn" id="empReset">Reset empire</button></div>
+  <section class="panel" id="draw">
+    <div class="bandhead"><div><h2 class="h2">In the draw</h2><p class="eyebrow">What each area can offer on your next pick, most likely first. Select one to jump to its card.</p></div></div>
+    <div class="dgrid" id="drawBody"></div>
   </section>
 
-  <section class="panel" id="ingame">
-    <div class="bandhead"><div><p class="eyebrow">Picked during the game · saved per campaign</p><h2>In-game <b>choices</b></h2></div></div>
-    <p class="lede" style="margin:0">Update these as you unlock them. Traditions and ascension perks you adopt change the odds on many techs.</p>
-    <div id="gameBody"></div>
-  </section>
+
+
+
+
 
   <div id="bands" style="display:flex;flex-direction:column;gap:22px"></div>
 <section class="panel credits" id="credits">
@@ -706,8 +929,36 @@ body::before{will-change:transform;transform:translateZ(0)}
     </div>
     <p class="note left">Fan-made and unofficial. Not affiliated with or endorsed by Paradox Interactive or the mod authors. Stellaris and its content belong to Paradox Interactive; mod content belongs to its authors. Background image: NGC 7129 from the James Webb Space Telescope (NASA, ESA, CSA, STScI; image processing by Alyssa Pagan, STScI). Tech icons are taken from the game and mod files and used under Paradox Interactive's fan content guidelines. Built from Stellaris v4.5.2 (Cygnus), Ancient Cache of Technologies (Workshop update of 29 September 2026) and Gigastructural Engineering &amp; More 3.40.4 (4.5). Other game or mod versions may differ.</p>
   </section>
-  <details class="appver"><summary>Stellaris Research Tracker <b>v0.28.3</b> · beta · updated 26 Oct 2026 · version history</summary><ol class="vlog"><li><b>v0.28.3</b> Plain-English conditions on cards, odds and the research path (e.g. “only if the ACOT shipcom game rule is on and you’ve researched…”)</li><li><b>v0.25.1</b> Progress saves in your browser only (Claude account saving removed)</li><li><b>v0.28.2</b> Fixed a crash after adding mods that change existing techs (no need to clear browser data)</li><li><b>v0.28.1</b> Faster: icons load on demand, unchanged cards are reused, off-screen tiers skip drawing, lighter current-tier animation</li><li><b>v0.28.0</b> Material Design look; finished tiers stay open; tiers ahead no longer faded; current tier highlighted</li><li><b>v0.27.2</b> Header and data line list the mods you added</li><li><b>v0.27.1</b> Switching ACOT or Giga off also hides their civics, origins, traditions, perks, leader traits and situations</li><li><b>v0.27.0</b> Mods you add get their own credit card with a Workshop link and thumbnail</li><li><b>v0.26.1</b> Check marks in Bring in your game show what loaded: your save, added mods and launcher match</li><li><b>v0.26.0</b> How-to moved to the top, with Load a save file, Add Workshop mods and Match my launcher buttons right below it</li><li><b>v0.25.3</b> Finished tiers stay open while they still have techs in the draw, with the count shown</li><li><b>v0.25.2</b> Smoother search: typing no longer rebuilds every card or recalculates odds on each key press</li><li><b>v0.25.0</b> Load a save file: research, ethics, civics, origin, traditions, perks, planets, starbases, flags, DLC, mods and your current research options filled in automatically</li><li><b>v0.24.0</b> Added mods show their own tech icons (read and converted in your browser)</li><li><b>v0.23.0</b> Added mods get real odds and conditions (including their own scripted triggers), their own situations list, load order controls and launcher mod-list import</li><li><b>v0.22.0</b> Add mods: read any mod's techs, tiers and prerequisites right in your browser</li><li><b>v0.21.1</b> Version number in the footer</li><li><b>v0.21.0</b> Prerequisite check against game files; cards name missing prerequisites; ACOT/Giga versions of vanilla techs they rewrite</li><li><b>v0.20.3</b> Collapse arrow moved to each tier's top-right corner</li><li><b>v0.20.2</b> Tier status shown beside the tier title</li><li><b>v0.20.1</b> Game and mod data versions shown under the title</li><li><b>v0.20.0</b> Empire-specific tech names and icons (Machine Intelligence, Hive Mind, Corporate, origins)</li><li><b>v0.19.3</b> Area pills stay visible with no search results, with match counts</li><li><b>v0.19.2</b> Tech names checked against the full game and mod text files</li><li><b>v0.19.1</b> Floating search lines up with the area pills on wide screens</li><li><b>v0.19.0</b> Floating search bar</li><li><b>v0.18.0</b> Search jumps to the area that has the tech</li><li><b>v0.17.1</b> Card and path text wraps instead of being cut off</li><li><b>v0.17.0</b> Long-press a card for its full research path and ways to raise the odds</li><li><b>v0.16.4</b> Header label reads Vanilla · ACOT + Giga</li><li><b>v0.16.3</b> Renamed to Research tree</li><li><b>v0.16.2</b> Beta tag moved beside the title</li><li><b>v0.16.1</b> Beta tag</li><li><b>v0.16.0</b> Collapsible tiers with Expand all / Collapse all</li><li><b>v0.15.0</b> Save and load campaign files</li><li><b>v0.14.0</b> Area switch on every tier; how-to added</li><li><b>v0.13.0</b> Separate ACOT and Giga situation lists</li><li><b>v0.12.1</b> ACOT reactor-chain steps named to match the ACOT wiki</li><li><b>v0.12.0</b> Traditions and ascension perks moved to In-game choices</li><li><b>v0.11.1</b> Civics and origins filtered by each one's game rules</li><li><b>v0.11.0</b> Every playable civic and origin from the game and mods</li><li><b>v0.10.0</b> All ethics in game order with opposites switched off; finished tiers stay in colour</li><li><b>v0.9.1</b> Readable names for every situation toggle</li><li><b>v0.9.0</b> James Webb NGC 7129 backdrop</li><li><b>v0.8.2</b> Fixed techs showing raw IDs</li><li><b>v0.8.1</b> Remaining Giga icons filled in</li><li><b>v0.8.0</b> Tech icons from the game and mod files</li><li><b>v0.7.0</b> Public version for GitHub with credits, how-to and backup codes</li><li><b>v0.6.0</b> All data rebuilt from the installed game and mod files</li><li><b>v0.5.0</b> Research odds per tech, empire settings, tiers greyed until reachable</li><li><b>v0.4.0</b> Filters on each tier</li><li><b>v0.3.4</b> Area toggle tinted per area</li><li><b>v0.3.3</b> Area toggle can be dragged</li><li><b>v0.3.2</b> No blue flash when tapping toggles</li><li><b>v0.3.1</b> Sliding area toggle</li><li><b>v0.3.0</b> New look</li><li><b>v0.2.0</b> Ancient Cache of Technologies and Gigastructural Engineering techs</li><li><b>v0.1.1</b> Mega-Engineering unlock path fixed</li><li><b>v0.1.0</b> First tracker: tick off techs, tiers grey out after 6</li></ol></details>
+  <details class="appver"><summary>Stellaris Research Tracker <b>v0.29.1</b> · beta · updated 26 Oct 2026 · version history</summary><ol class="vlog"><li><b>v0.29.1</b> Accessibility and touch pass: skip links, focus never hidden behind sticky bars, 44px touch targets, no phone zoom on inputs, screen-reader announcements, / to search, notch-safe edges, clearer no-results help</li><li><b>v0.25.1</b> Progress saves in your browser only (Claude account saving removed)</li><li><b>v0.29.0</b> Redesign: game-style console look, Empire setup side panel, In the draw board, search in the header, compact tiers, readable out-of-draw cards, better phone layout</li><li><b>v0.28.3</b> Plain-English conditions on cards, odds and the research path (e.g. “only if the ACOT shipcom game rule is on and you’ve researched…”)</li><li><b>v0.28.2</b> Fixed a crash after adding mods that change existing techs (no need to clear browser data)</li><li><b>v0.28.1</b> Faster: icons load on demand, unchanged cards are reused, off-screen tiers skip drawing, lighter current-tier animation</li><li><b>v0.28.0</b> Material Design look; finished tiers stay open; tiers ahead no longer faded; current tier highlighted</li><li><b>v0.27.2</b> Header and data line list the mods you added</li><li><b>v0.27.1</b> Switching ACOT or Giga off also hides their civics, origins, traditions, perks, leader traits and situations</li><li><b>v0.27.0</b> Mods you add get their own credit card with a Workshop link and thumbnail</li><li><b>v0.26.1</b> Check marks in Bring in your game show what loaded: your save, added mods and launcher match</li><li><b>v0.26.0</b> How-to moved to the top, with Load a save file, Add Workshop mods and Match my launcher buttons right below it</li><li><b>v0.25.3</b> Finished tiers stay open while they still have techs in the draw, with the count shown</li><li><b>v0.25.2</b> Smoother search: typing no longer rebuilds every card or recalculates odds on each key press</li><li><b>v0.25.0</b> Load a save file: research, ethics, civics, origin, traditions, perks, planets, starbases, flags, DLC, mods and your current research options filled in automatically</li><li><b>v0.24.0</b> Added mods show their own tech icons (read and converted in your browser)</li><li><b>v0.23.0</b> Added mods get real odds and conditions (including their own scripted triggers), their own situations list, load order controls and launcher mod-list import</li><li><b>v0.22.0</b> Add mods: read any mod's techs, tiers and prerequisites right in your browser</li><li><b>v0.21.1</b> Version number in the footer</li><li><b>v0.21.0</b> Prerequisite check against game files; cards name missing prerequisites; ACOT/Giga versions of vanilla techs they rewrite</li><li><b>v0.20.3</b> Collapse arrow moved to each tier's top-right corner</li><li><b>v0.20.2</b> Tier status shown beside the tier title</li><li><b>v0.20.1</b> Game and mod data versions shown under the title</li><li><b>v0.20.0</b> Empire-specific tech names and icons (Machine Intelligence, Hive Mind, Corporate, origins)</li><li><b>v0.19.3</b> Area pills stay visible with no search results, with match counts</li><li><b>v0.19.2</b> Tech names checked against the full game and mod text files</li><li><b>v0.19.1</b> Floating search lines up with the area pills on wide screens</li><li><b>v0.19.0</b> Floating search bar</li><li><b>v0.18.0</b> Search jumps to the area that has the tech</li><li><b>v0.17.1</b> Card and path text wraps instead of being cut off</li><li><b>v0.17.0</b> Long-press a card for its full research path and ways to raise the odds</li><li><b>v0.16.4</b> Header label reads Vanilla · ACOT + Giga</li><li><b>v0.16.3</b> Renamed to Research tree</li><li><b>v0.16.2</b> Beta tag moved beside the title</li><li><b>v0.16.1</b> Beta tag</li><li><b>v0.16.0</b> Collapsible tiers with Expand all / Collapse all</li><li><b>v0.15.0</b> Save and load campaign files</li><li><b>v0.14.0</b> Area switch on every tier; how-to added</li><li><b>v0.13.0</b> Separate ACOT and Giga situation lists</li><li><b>v0.12.1</b> ACOT reactor-chain steps named to match the ACOT wiki</li><li><b>v0.12.0</b> Traditions and ascension perks moved to In-game choices</li><li><b>v0.11.1</b> Civics and origins filtered by each one's game rules</li><li><b>v0.11.0</b> Every playable civic and origin from the game and mods</li><li><b>v0.10.0</b> All ethics in game order with opposites switched off; finished tiers stay in colour</li><li><b>v0.9.1</b> Readable names for every situation toggle</li><li><b>v0.9.0</b> James Webb NGC 7129 backdrop</li><li><b>v0.8.2</b> Fixed techs showing raw IDs</li><li><b>v0.8.1</b> Remaining Giga icons filled in</li><li><b>v0.8.0</b> Tech icons from the game and mod files</li><li><b>v0.7.0</b> Public version for GitHub with credits, how-to and backup codes</li><li><b>v0.6.0</b> All data rebuilt from the installed game and mod files</li><li><b>v0.5.0</b> Research odds per tech, empire settings, tiers greyed until reachable</li><li><b>v0.4.0</b> Filters on each tier</li><li><b>v0.3.4</b> Area toggle tinted per area</li><li><b>v0.3.3</b> Area toggle can be dragged</li><li><b>v0.3.2</b> No blue flash when tapping toggles</li><li><b>v0.3.1</b> Sliding area toggle</li><li><b>v0.3.0</b> New look</li><li><b>v0.2.0</b> Ancient Cache of Technologies and Gigastructural Engineering techs</li><li><b>v0.1.1</b> Mega-Engineering unlock path fixed</li><li><b>v0.1.0</b> First tracker: tick off techs, tiers grey out after 6</li></ol></details>
+</main>
+<aside class="side" id="side" aria-label="Empire setup" tabindex="-1">
+  <div class="sidehead"><span>Empire setup</span><button class="hbtn" id="sideClose" aria-label="Close empire setup">Close</button></div>
+  <section class="panel" id="imports">
+    <div class="bandhead"><div><p class="eyebrow">Optional · read in your browser, nothing is uploaded</p><h2>Bring in your <b>game</b></h2></div></div>
+    <div class="imprt">
+      <div class="imp" id="imp_sv"><span class="imck" id="ck_sv" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"/></svg></span><label class="pill raised" for="svIn">Load a save file…</label><input type="file" id="svIn" accept=".sav" hidden><span class="imtx"><span class="umhelp">Pick a <b>.sav</b> from <code>Documents/<wbr>Paradox Interactive/<wbr>Stellaris/<wbr>save games</code>. Fills in your research, empire, traditions, perks and current options.</span><span class="imst" id="st_sv">Not loaded yet</span></span></div>
+      <div class="imp" id="imp_ws"><span class="imck" id="ck_ws" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"/></svg></span><label class="pill raised" for="umIn">Add Workshop mods…</label><input type="file" id="umIn" webkitdirectory directory multiple hidden><span class="imtx"><span class="umhelp">Pick your Steam Workshop folder for Stellaris, <code>steamapps/<wbr>workshop/<wbr>content/<wbr>281990</code>, or one mod's folder inside it. Adds the mods' techs to the tree.</span><span class="imst" id="st_ws">Not loaded yet</span></span></div>
+      <div class="imp" id="imp_ln"><span class="imck" id="ck_ln" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"/></svg></span><label class="pill raised" for="umIn2">Match my launcher…</label><input type="file" id="umIn2" webkitdirectory directory multiple hidden><span class="imtx"><span class="umhelp">Pick <code>Documents/<wbr>Paradox Interactive/<wbr>Stellaris</code>. Switches mods on or off and sets the load order to match your launcher. Add your Workshop mods first.</span><span class="imst" id="st_ln">Not loaded yet</span></span></div>
+    </div>
+    <p class="ummsg" id="umMsg" role="status" aria-live="polite" hidden></p>
+    <p class="svnote" id="svNote" role="status" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="panel" id="empire">
+    <div class="bandhead"><div><p class="eyebrow">Sets the research odds · saved per campaign</p><h2>Your <b>empire</b></h2></div><div class="state"><b id="optsNote">3 options per area</b></div></div>
+    <p class="lede" style="margin:0">Each tech's chance comes from its research weight and the game's modifiers for it. Set what's true for your empire, and the odds on every card update. Techs you've researched are counted automatically.</p>
+    <div id="empireBody"></div>
+    <div><button class="pill raised warn" id="empReset">Reset empire</button></div>
+  </section>
+
+  <section class="panel" id="ingame">
+    <div class="bandhead"><div><p class="eyebrow">Picked during the game · saved per campaign</p><h2>In-game <b>choices</b></h2></div></div>
+    <p class="lede" style="margin:0">Update these as you unlock them. Traditions and ascension perks you adopt change the odds on many techs.</p>
+    <div id="gameBody"></div>
+  </section>
+</aside>
 </div>
+<div class="scrim" id="scrim" hidden></div>
 <script type="text/plain" id="techdata">
 Arcane Deciphering|s|c|2|12||r|Feature : Reverse-Engineer Minor Artifacts||tech_arcane_deciphering
 Curator Archaeology Lab|s|c|2|8||r|Archaeology Skill +2||tech_archeology_lab_ancrel
@@ -2766,7 +3017,7 @@ function renderCamps(){
 }
 function renderTop(){
   const a=S.area;refreshVis();rebuildCounts();
-  $('areaTitle').textContent=AREAS[a];$('areaV').textContent=AREAS[a];
+  $('areaTitle').textContent=AREAS[a];$('areaV').textContent=AREAS[a];{const hp=$('hero');if(hp)hp.dataset.a=a}
   const all=TV.filter(x=>x.a===a);
   $('bigCount').textContent=all.filter(x=>done.has(x.i)).length;
   $('bigOf').textContent='of '+all.length+' researched';
@@ -2877,11 +3128,12 @@ function renderBands(fast){
     }
     h+='</section>';
   }
-  if(q&&!h)h=`<section class="panel band" data-a="${a}"><div class="bandtools">${asegHTML(a,0,q)}</div><div class="empty">No ${AREAS[a]} techs match “${esc(q)}”${F.hideDone||F.hideRare||F.readyOnly?' with the current filters':''}.</div></section>`;
+  if(q&&!h)h=`<section class="panel band" data-a="${a}"><div class="bandtools">${asegHTML(a,0,q)}</div><div class="empty">No ${AREAS[a]} techs match “${esc(q)}”${F.hideDone||F.hideRare||F.readyOnly?' with the current filters':''}. ${F.hideDone||F.hideRare||F.readyOnly?'Turn off Hide researched, Hide rare or In the draw now, or try':'Try'} a shorter word, part of a name (“laser”, “armor”), or what it unlocks (“habitat”). Other areas are listed above if they have matches.</div></section>`;
   const B=$('bands');B.innerHTML=h;
   B.querySelectorAll('i[data-slot]').forEach(el=>{const o=CARDS.get(+el.dataset.slot);o.el.classList.remove('pressing');el.replaceWith(o.el)});
   B.querySelectorAll('.card').forEach(el=>{const i=+el.dataset.i,ch=NEWH.get(i);if(ch!=null)CARDS.set(i,{h:ch,el,g:CARDS_G})});
   if(typeof renderSaveNote==='function')renderSaveNote();
+  if(!FAST&&typeof renderDraw==='function')renderDraw();
   $('optsNote').textContent=`${k} options per area`+(k>(E.num.opts||3)?' (incl. Self-Evolving Logic)':'');
 }
 /* ---------- empire panel ---------- */
@@ -3698,6 +3950,47 @@ function renderImports(){
   if(L)set('ln',true,`Matched your launcher (${L.n} mod${L.n===1?'':'s'} enabled there) · ACOT ${E.mods.a?'on':'off'} · Giga ${E.mods.g?'on':'off'}${UM.length?` · ${on.length} of ${UM.length} added mod${UM.length===1?'':'s'} on`:''}`);
   else set('ln',false,UM.length?'Not matched yet: mods are on in the order you added them':'Not matched yet');
 }
+/* ---------- the draw board: what each area can offer next ---------- */
+var DRAWALL={},DRAW_SIG='';
+function renderDraw(force){const host=$('drawBody');if(!host)return;
+  const sig=S.cur+'|'+S.updatedAt+'|'+TV.length+'|'+JSON.stringify(DRAWALL);
+  if(!force&&sig===DRAW_SIG&&host.firstChild){host.querySelectorAll('.dcol').forEach(c=>c.classList.toggle('cur',c.dataset.a===S.area));return}
+  DRAW_SIG=sig;
+  const keep=ODDS,cur=S.area,E=emp(),k=optionCount(E);let h='';
+  try{for(const a of ['p','s','e']){let O;if(a===cur)O=keep;else{computeOdds(a);O=ODDS}
+    const pool=TV.filter(x=>x.a===a&&O[x.i]&&O[x.i].state==='pool').sort((x,y)=>(O[y.i].p||0)-(O[x.i].p||0)||x.n.localeCompare(y.n));
+    const ct=currentTier(a),lim=DRAWALL[a]?pool.length:8;
+    h+=`<div class="dcol${a===cur?' cur':''}" data-a="${a}"><div class="dhead"><span class="dot"></span>${AREAS[a]}<span class="dsub">Working on tier ${ct} · ${pool.length?pool.length+' in the draw · '+Math.min(k,pool.length)+' offered per pick':'nothing in the draw'}</span></div>`;
+    if(!pool.length)h+=`<p class="dempty">${TV.some(x=>x.a===a&&done.has(x.i))?'Nothing can be drawn here right now. Research more in the tier below, or check your Empire setup.':'New game? Press <b>Mark starting techs</b> or load a save to see what you can draw.'}</p>`;
+    else{h+='<ol class="dlist">';for(const x of pool.slice(0,lim)){const p=O[x.i].p||0,off=svOffered(x);
+      const tags=[`Tier ${x.t}`,x.r?'<span class="r">Rare</span>':'',x.d?'<span class="d">Dangerous</span>':'',x.mod?esc(MODNAMES[x.mod]||''):'',off?'<span class="o">On offer</span>':''].filter(Boolean).join(' · ');
+      h+=`<li><button type="button" class="drow" data-jump="${x.i}" title="Show ${esc(x.n)}">${iconHTML(x)}<span class="dn">${esc(x.n)}<small>${tags}</small></span><span class="dp">${pct(p)}<i style="width:${Math.max(3,Math.round(p*100))}%"></i></span></button></li>`}
+      h+='</ol>';if(pool.length>8)h+=`<button type="button" class="dmore" data-more="${a}">${DRAWALL[a]?'Show top 8':'Show all '+pool.length}</button>`}
+    h+='</div>'}}
+  finally{ODDS=keep}
+  host.innerHTML=h}
+$('drawBody').addEventListener('click',e=>{
+  const m=e.target.closest('[data-more]');if(m){DRAWALL[m.dataset.more]=!DRAWALL[m.dataset.more];renderDraw();return}
+  const r=e.target.closest('[data-jump]');if(!r)return;const i=+r.dataset.jump,x=T[i];
+  if(S.area!==x.a)selectArea(x.a);
+  let el=document.querySelector(`#bands .card[data-i="${i}"]`);
+  if(!el){TC[x.a+x.t]=false;saveTC();renderBands();el=document.querySelector(`#bands .card[data-i="${i}"]`)}
+  if(!el){const q=$('q');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}return}
+  jumpTo(el,'center');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.focus({preventScroll:true}),400)});
+/* ---------- side panel (drawer on narrow screens) ---------- */
+(function(){const side=$('side'),btn=$('sideBtn'),scrim=$('scrim');if(!side||!btn)return;
+  const set=v=>{document.body.classList.toggle('side-open',v);document.documentElement.classList.toggle('side-lock',v&&innerWidth<1100);btn.setAttribute('aria-expanded',String(v));scrim.hidden=!v;if(v)side.focus&&side.querySelector('button,input')?.focus({preventScroll:true})};
+  btn.addEventListener('click',()=>set(!document.body.classList.contains('side-open')));
+  $('sideClose').addEventListener('click',()=>set(false));scrim.addEventListener('click',()=>set(false));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('side-open'))set(false)});
+  addEventListener('resize',()=>{if(innerWidth>=1100)set(false)});})();
+/* header height feeds the sticky offsets */
+(function(){const bar=document.querySelector('.bar');const upd=()=>document.documentElement.style.setProperty('--hdr',bar.offsetHeight+'px');upd();
+  try{new ResizeObserver(upd).observe(bar)}catch(_){addEventListener('resize',upd)}})();
+/* how-to opens on the first visit only */
+try{if(!localStorage.getItem(LS+'-seen')){$('howto').open=true;localStorage.setItem(LS+'-seen','1')}}catch(_){}
+/* "/" focuses search (not while typing) */
+addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&(a.matches('input,textarea,select')||a.isContentEditable))return;e.preventDefault();const q=$('q');q.focus();q.select()});
 /* ---------- boot ---------- */
 adopt(lsGet());
 renderAll();
