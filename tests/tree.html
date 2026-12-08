@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tree tests</title>
 <style>body{font:14px/1.5 ui-monospace,monospace;margin:16px}iframe{width:1200px;height:800px;border:1px solid #ccc}</style>
 </head>
@@ -92,6 +93,16 @@ check('card notes a prerequisite from a mod that is not loaded', () => {
   try {
     assert(W.document.querySelector(`#treeov .trcard[data-i="${t}"]`).textContent.includes("Needs a tech from a mod that isn't loaded"));
   } finally { W.eval(`delete T[${t}].pmiss; closeTree()`); }
+});
+
+/* ---------- Task 3: pan and zoom ---------- */
+check('zoom buttons clamp between 0.35 and 1.5', () => {
+  W.eval('openTree(KEYIDX["tech_titans"])');
+  const zin = W.document.querySelector('#treeov [data-zoom="in"]'), zout = W.document.querySelector('#treeov [data-zoom="out"]');
+  try {
+    for (let k = 0; k < 20; k++) zin.click(); assert(W.eval('TREE_VIEW.z') === 1.5, 'max ' + W.eval('TREE_VIEW.z'));
+    for (let k = 0; k < 40; k++) zout.click(); assert(W.eval('TREE_VIEW.z') === 0.35, 'min ' + W.eval('TREE_VIEW.z'));
+  } finally { W.eval('closeTree()'); }
 });
 
 /* ---------- runner ---------- */

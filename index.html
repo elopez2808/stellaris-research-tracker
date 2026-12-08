@@ -331,7 +331,7 @@ html.pmlock{overflow:hidden}
 .trgo{flex:0 0 auto;width:28px;height:28px;border:0;background:transparent;color:var(--c-text2,var(--muted));font-size:15px;cursor:pointer;padding:0}
 .trgo:hover,.trtick:hover{color:var(--c-text,var(--fg));border-color:var(--c-text,var(--fg))}
 .trlegend{margin:0;padding:8px 14px;font-size:12px;color:var(--c-text2,var(--muted));border-top:1px solid var(--c-line,var(--line))}
-@media (max-width:699px){.trbox{margin:0}.trhead{padding:10px}.trzoom [data-zoom=fit]{display:none}.trlegend{display:none}}
+@media (max-width:699px){.trbox{margin:0}.trhead{padding:10px}.trzoom button{min-width:36px}.trlegend{display:none}}
 .pmsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .pmsteps li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 60%,transparent)}
 .pmsteps li.tgt{border-color:color-mix(in srgb,var(--ac) 55%,transparent)}
@@ -3487,13 +3487,60 @@ let TREE_OPEN=null,TREE_G=null,TREE_L=null,TREE_HASH=false,TREE_RET=null;
 const TRW=208,TRH=68,TRGX=64,TRGY=14,TRPAD=24;
 const trX=j=>TRPAD+TREE_L.col.get(j)*(TRW+TRGX);
 const trY=j=>TRPAD+TREE_L.row.get(j)*(TRH+TRGY)+TREE_L.off.get(TREE_L.col.get(j));
+/* pan and zoom: one transform on .trworld, kept for the life of the page */
+let TREE_VIEW={x:0,y:0,z:1};const TRZMIN=.35,TRZMAX=1.5;
+const trClamp=z=>Math.min(TRZMAX,Math.max(TRZMIN,z));
+function trApply(){$('treeov').querySelector('.trworld').style.transform=`translate(${TREE_VIEW.x}px,${TREE_VIEW.y}px) scale(${TREE_VIEW.z})`}
+function trZoomAt(z,cx,cy){const v=TREE_VIEW;z=trClamp(z);v.x=cx-(cx-v.x)*z/v.z;v.y=cy-(cy-v.y)*z/v.z;v.z=z;trApply()}
+function trStage(){const r=$('treeov').querySelector('.trstage').getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,t:r.top}}
+/* fit the whole tree; on narrow screens fit the last two columns so the goal is in view */
+function trFit(){
+  const s=trStage(),v=TREE_VIEW,i=TREE_OPEN,W_=TREE_L.w,H_=TREE_L.h,two=2*(TRW+TRGX)-TRGX+2*TRPAD;
+  if(s.w<700&&TREE_L.cols>2){v.z=trClamp(s.w/two);v.x=s.w-(W_-TRPAD+16)*v.z}
+  else{v.z=trClamp(Math.min(s.w/W_,s.h/H_,1));v.x=Math.max((s.w-W_*v.z)/2,Math.min(0,s.w-W_*v.z))}
+  v.y=H_*v.z<=s.h?(s.h-H_*v.z)/2:s.h/2-(trY(i)+TRH/2)*v.z;trApply()}
+/* keep a focused card inside the stage */
+function trReveal(card){const s=trStage(),r=card.getBoundingClientRect(),v=TREE_VIEW,m=12;
+  if(r.left<s.l+m)v.x+=s.l+m-r.left;else if(r.right>s.l+s.w-m)v.x-=r.right-(s.l+s.w-m);
+  if(r.top<s.t+m)v.y+=s.t+m-r.top;else if(r.bottom>s.t+s.h-m)v.y-=r.bottom-(s.t+s.h-m);trApply()}
+function trWire(ov){
+  const stage=ov.querySelector('.trstage'),P=new Map();let drag=false,moved=0,pd=0,pm=null;
+  const mid=()=>{const a=[...P.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
+  stage.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(P.size===2){const m=mid();pd=m.d;pm=m}});
+  stage.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(!drag&&moved>6){drag=true;stage.classList.add('drag');try{stage.setPointerCapture(e.pointerId)}catch(_){}}
+      p.x=e.clientX;p.y=e.clientY;if(drag){TREE_VIEW.x+=dx;TREE_VIEW.y+=dy;trApply()}}
+    else if(P.size===2){p.x=e.clientX;p.y=e.clientY;const m=mid(),s=trStage();drag=true;
+      if(pd>0)trZoomAt(TREE_VIEW.z*m.d/pd,m.x-s.l,m.y-s.t);TREE_VIEW.x+=m.x-pm.x;TREE_VIEW.y+=m.y-pm.y;trApply();pd=m.d;pm=m}});
+  const up=e=>{P.delete(e.pointerId);if(P.size===0){stage.classList.remove('drag');if(drag)setTimeout(()=>{drag=false},0)}else if(P.size===1)pd=0};
+  stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+  /* a drag must not also count as a tap on a card or button */
+  stage.addEventListener('click',e=>{if(drag){e.stopPropagation();e.preventDefault();drag=false}},true);
+  stage.addEventListener('wheel',e=>{e.preventDefault();const s=trStage();
+    if(e.ctrlKey||e.metaKey)trZoomAt(TREE_VIEW.z*Math.exp(-e.deltaY*.0025),e.clientX-s.l,e.clientY-s.t);
+    else{TREE_VIEW.x-=e.deltaX;TREE_VIEW.y-=e.deltaY;trApply()}},{passive:false});
+  ov.addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea,select'))return;
+    if(e.key==='+'||e.key==='='){const s=trStage();trZoomAt(TREE_VIEW.z*1.25,s.w/2,s.h/2);e.preventDefault();return}
+    if(e.key==='-'||e.key==='_'){const s=trStage();trZoomAt(TREE_VIEW.z/1.25,s.w/2,s.h/2);e.preventDefault();return}
+    const card=e.target.closest&&e.target.closest('.trcard');if(!card)return;
+    if(e.key==='Enter'&&e.target===card){treeSelect(+card.dataset.i);e.preventDefault();return}
+    const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!dir)return;e.preventDefault();
+    const i=+card.dataset.i,c=TREE_L.col.get(i),y=trY(i);let best=null,bd=Infinity;
+    for(const j of TREE_G.ids){if(j===i)continue;const cj=TREE_L.col.get(j),yj=trY(j);
+      const ok=dir[0]?(dir[0]>0?cj>c:cj<c):(cj===c&&(dir[1]>0?yj>y:yj<y));if(!ok)continue;
+      const d=dir[0]?Math.abs(cj-c)*1e4+Math.abs(yj-y):Math.abs(yj-y);if(d<bd){bd=d;best=j}}
+    if(best!=null)ov.querySelector(`.trcard[data-i="${best}"]`).focus({preventScroll:true})});
+  ov.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.trcard');if(c)trReveal(c)});
+}
 function treeEl(){
   let ov=$('treeov');if(ov)return ov;
   ov=document.createElement('div');ov.id='treeov';ov.className='trov';ov.hidden=true;
   ov.innerHTML=`<div class="trbox" role="dialog" aria-modal="true" aria-labelledby="trtitle"><div class="trhead"><div><p class="eyebrow" id="treye"></p><h2 id="trtitle"></h2></div><div class="trzoom" role="group" aria-label="Zoom"><button type="button" class="hbtn" data-zoom="out" aria-label="Zoom out">−</button><button type="button" class="hbtn" data-zoom="fit">Fit</button><button type="button" class="hbtn" data-zoom="in" aria-label="Zoom in">+</button></div><button type="button" class="pmx trx" aria-label="Close tree">✕</button></div><div class="trstage"><div class="trworld"></div></div><p class="trlegend">Solid line: needed. Dashed: one of several options; faint dashes are the options not on your shortest route. Tap a tech to highlight what it needs.</p></div>`;
-  document.body.appendChild(ov);
+  document.body.appendChild(ov);trWire(ov);
   ov.addEventListener('click',e=>{
     if(e.target.closest('.trx')){closeTree();return}
+    const z=e.target.closest('[data-zoom]');if(z){const s=trStage(),k=z.dataset.zoom;if(k==='fit')trFit();else trZoomAt(TREE_VIEW.z*(k==='in'?1.25:1/1.25),s.w/2,s.h/2);return}
     const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-mark="${m.dataset.mark}"]`);if(b)b.focus({preventScroll:true});return}
     const c=e.target.closest('[data-card]');if(c){const j=+c.dataset.card;closeTree();if(PATH_OPEN!=null)closePath();showCard(j);return}
     const card=e.target.closest('.trcard');if(card)treeSelect(+card.dataset.i);
@@ -3510,7 +3557,7 @@ function openTree(i){
   /* centre each column against the tallest one */
   const size=new Map();for(const j of TREE_G.ids){const c=TREE_L.col.get(j);size.set(c,(size.get(c)||0)+1)}
   TREE_L.off=new Map([...size].map(([c,n])=>[c,(TREE_L.rows-n)*(TRH+TRGY)/2]));
-  const w=TRPAD*2+TREE_L.cols*(TRW+TRGX)-TRGX,h=TRPAD*2+TREE_L.rows*(TRH+TRGY)-TRGY;
+  const w=TRPAD*2+TREE_L.cols*(TRW+TRGX)-TRGX,h=TRPAD*2+TREE_L.rows*(TRH+TRGY)-TRGY;TREE_L.w=w;TREE_L.h=h;
   const tag=j=>`${AREAS[T[j].a][0]}${T[j].t}`;
   let paths='';
   for(const e of TREE_G.edges){
@@ -3533,8 +3580,8 @@ function openTree(i){
   if(first){
     TREE_RET=document.activeElement;ov.hidden=false;document.documentElement.classList.add('pmlock');
     if(/^https?:/.test(location.protocol)&&location.hash!=='#tree='+x.k){location.hash='tree='+x.k;TREE_HASH=true}
-    ov.querySelector('.trx').focus({preventScroll:true});
-  }
+    trFit();ov.querySelector('.trx').focus({preventScroll:true});
+  }else trApply();
 }
 /* tapping a tech highlights it and everything it needs inside the shown tree */
 function treeSelect(i){
