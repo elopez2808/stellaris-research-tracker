@@ -105,6 +105,16 @@ check('zoom buttons clamp between 0.35 and 1.5', () => {
   } finally { W.eval('closeTree()'); }
 });
 
+/* ---------- Task 4: entry point ---------- */
+check('Path to panel has a Show as tree button that opens the tree', () => {
+  const t = key('tech_titans'); W.eval(`openPath(${t})`);
+  try {
+    const b = [...W.document.querySelectorAll('#pathov button')].find(b => b.textContent === 'Show as tree');
+    assert(b, 'button missing'); b.click();
+    assert(!W.document.getElementById('treeov').hidden && W.eval('TREE_OPEN') === t, 'tree not open');
+  } finally { W.eval('closeTree(); closePath()'); }
+});
+
 /* ---------- runner ---------- */
 const HOOK_AT = '<script>\n(function(){\n';
 fetch('../index.html').then(r => r.text()).then(html => {
