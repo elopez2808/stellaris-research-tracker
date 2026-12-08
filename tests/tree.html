@@ -9,6 +9,7 @@
 <body>
 <pre id="out"></pre>
 <iframe id="app"></iframe>
+<!-- on-screen and fixed: browsers throttle animation frames in off-screen frames, which would stall smooth scrolling --><iframe id="live" src="../index.html" style="position:fixed;left:0;top:0;width:1200px;height:800px;z-index:1;background:#fff"></iframe>
 <script>
 /* Tests for the goal tree. Each check runs against the real app in the iframe.
    The app's code lives inside one function, so the test page loads index.html,
@@ -115,8 +116,42 @@ check('Path to panel has a Show as tree button that opens the tree', () => {
   } finally { W.eval('closeTree(); closePath()'); }
 });
 
+/* ---------- Review fixes: URL hash on the real page ----------
+   These run against the real index.html (iframe #live, served over http), because the
+   #tree= hash is only used on http(s) pages. They drive the UI like a person would. */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const L = () => document.getElementById('live').contentWindow;
+async function liveOpenTree() {
+  const w = L(), d = w.document;
+  const cards = d.querySelectorAll('#bands .card'), card = cards[cards.length - 1];
+  w.scrollTo(0, 0); await sleep(50);
+  card.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true })); await sleep(100);
+  d.querySelector('#pathov [data-tree]').click(); await sleep(200);
+  return +card.dataset.i;
+}
+check('Open card from the tree scrolls the card into view (live page)', async () => {
+  const w = L(), d = w.document, i = await liveOpenTree();
+  assert(w.location.hash.startsWith('#tree='), 'hash set');
+  d.querySelector(`#treeov [data-card="${i}"]`).click(); await sleep(1500);
+  const r = d.querySelector(`#bands .card[data-i="${i}"]`).getBoundingClientRect();
+  assert(r.top >= 0 && r.bottom <= w.innerHeight, `card not in view: top ${Math.round(r.top)}, viewport ${w.innerHeight}, scrollY ${Math.round(w.scrollY)}, hash "${w.location.hash}", tree hidden ${d.getElementById("treeov").hidden}`);
+  assert(!w.location.hash.startsWith('#tree='), 'hash cleared');
+});
+check('Back closes the tree and Forward reopens it (live page)', async () => {
+  const w = L(), d = w.document; await liveOpenTree();
+  const title = d.getElementById('trtitle').textContent;
+  w.history.back(); await sleep(400);
+  assert(d.getElementById('treeov').hidden, 'Back closed the tree');
+  w.history.forward(); await sleep(400);
+  assert(!d.getElementById('treeov').hidden && d.getElementById('trtitle').textContent === title, 'Forward reopened the tree');
+  d.querySelector('#treeov .trx').click(); await sleep(400);
+  assert(!w.location.hash.startsWith('#tree='), 'hash cleared after closing');
+  const p = d.querySelector('#pathov'); if (p && !p.hidden) p.querySelector('.pmx').click();
+});
+
 /* ---------- runner ---------- */
 const HOOK_AT = '<script>\n(function(){\n';
+const liveReady = new Promise(r => document.getElementById('live').addEventListener('load', r, { once: true }));
 fetch('../index.html').then(r => r.text()).then(html => {
   if (!html.includes(HOOK_AT)) { out.textContent = 'FAIL setup: app entry not found\nDONE 0 passed, 1 failed\n'; return; }
   html = html.replace(HOOK_AT, HOOK_AT + 'window.__ev=s=>eval(s);\n')
@@ -125,12 +160,13 @@ fetch('../index.html').then(r => r.text()).then(html => {
   f.addEventListener('load', run, { once: true });
   f.srcdoc = html;
 });
-function run() {
+async function run() {
+  await liveReady;
   const win = document.getElementById('app').contentWindow;
   W = { eval: s => win.__ev(s), document: win.document };
   let pass = 0, fail = 0;
   for (const [name, fn] of checks) {
-    try { W.eval('done.clear()'); fn(); out.textContent += 'PASS ' + name + '\n'; pass++; }
+    try { W.eval('done.clear()'); await fn(); out.textContent += 'PASS ' + name + '\n'; pass++; }
     catch (e) { out.textContent += 'FAIL ' + name + ': ' + e.message + '\n'; fail++; }
   }
   out.textContent += `DONE ${pass} passed, ${fail} failed\n`;

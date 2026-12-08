@@ -3543,12 +3543,11 @@ function treeEl(){
     if(e.target.closest('.trx')){closeTree();return}
     const z=e.target.closest('[data-zoom]');if(z){const s=trStage(),k=z.dataset.zoom;if(k==='fit')trFit();else trZoomAt(TREE_VIEW.z*(k==='in'?1.25:1/1.25),s.w/2,s.h/2);return}
     const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-mark="${m.dataset.mark}"]`);if(b)b.focus({preventScroll:true});return}
-    const c=e.target.closest('[data-card]');if(c){const j=+c.dataset.card;closeTree();if(PATH_OPEN!=null)closePath();showCard(j);return}
+    const c=e.target.closest('[data-card]');if(c){const j=+c.dataset.card;if(PATH_OPEN!=null)closePath();closeTree(()=>showCard(j));return}
     const card=e.target.closest('.trcard');if(card)treeSelect(+card.dataset.i);
   });
   /* capture on window so Esc closes only the tree, not the Path to panel under it */
   addEventListener('keydown',e=>{if(e.key==='Escape'&&TREE_OPEN!=null){e.stopImmediatePropagation();e.preventDefault();closeTree()}},true);
-  addEventListener('hashchange',()=>{if(TREE_OPEN!=null&&!location.hash.startsWith('#tree=')){TREE_HASH=false;closeTree()}});
   return ov;
 }
 function openTree(i){
@@ -3598,15 +3597,26 @@ function showCard(i){const x=T[i];
   if(!el){TC[x.a+x.t]=false;saveTC();renderBands();el=document.querySelector(`#bands .card[data-i="${i}"]`)}
   if(!el){const q=$('q');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}return}
   jumpTo(el,'center');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.focus({preventScroll:true}),400)}
-function closeTree(){
+function closeTree(after){
   const ov=$('treeov');if(!ov||TREE_OPEN==null)return;
   TREE_OPEN=null;TREE_G=null;ov.hidden=true;
   if(PATH_OPEN==null)document.documentElement.classList.remove('pmlock');
   else openPath(PATH_OPEN);
-  if(TREE_HASH){TREE_HASH=false;history.back()}
-  if(TREE_RET&&TREE_RET.isConnected)TREE_RET.focus({preventScroll:true});else{const b=document.querySelector('#pathov [data-tree]');if(b)b.focus({preventScroll:true})}
-  TREE_RET=null;
+  const ret=TREE_RET;TREE_RET=null;
+  /* Closing steps back over the #tree= history entry. Browsers can move the page's scroll
+     position during that step (it lands just before 'hashchange'), which would undo a jump
+     to a card, so `after` waits for 'hashchange'. */
+  const fin=()=>{if(after)after();else if(ret&&ret.isConnected)ret.focus({preventScroll:true});else{const b=document.querySelector('#pathov [data-tree]');if(b)b.focus({preventScroll:true})}};
+  if(TREE_HASH){TREE_HASH=false;addEventListener('hashchange',fin,{once:true});history.back()}
+  else{if(location.hash.startsWith('#tree='))history.replaceState(null,'',location.pathname+location.search);fin()}
 }
+/* the URL hash follows the tree: Back closes it, Forward or a #tree= link opens it */
+function treeFromHash(){const h=location.hash;
+  if(h.startsWith('#tree=')){if(TREE_OPEN==null){const j=KEYIDX[decodeURIComponent(h.slice(6))];if(j!=null&&vis(T[j])){TREE_HASH=true;openTree(j)}}}
+  else if(TREE_OPEN!=null){TREE_HASH=false;closeTree()}}
+addEventListener('hashchange',treeFromHash);
+/* a page loaded with #tree= has no earlier entry to go back to, so closing replaces the hash instead */
+setTimeout(()=>{if(location.hash.startsWith('#tree=')){treeFromHash();TREE_HASH=false}},0);
 function openPath(i){
   PATH_OPEN=i;const x=T[i],E=emp(),O=allOdds();
   const {list,groups}=stepsTo(i);
