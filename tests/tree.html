@@ -70,6 +70,30 @@ check('hidden either/or option is left out', () => {
   }
 });
 
+/* ---------- Task 2: overlay ---------- */
+check('openTree draws one card per node and one path per edge', () => {
+  const t = key('tech_titans'); W.eval(`openTree(${t})`);
+  const d = W.document, g = graph(t);
+  assert(d.querySelectorAll('#treeov .trcard').length === g.ids.length, 'card count');
+  assert(d.querySelectorAll('#treeov .trlines path').length === g.edges.length, 'path count');
+  assert(d.querySelector('#treeov h2').textContent === 'Tree to ' + W.eval(`T[${t}].n`), 'title');
+  W.eval('closeTree()'); assert(d.getElementById('treeov').hidden, 'closed');
+});
+check('ticking in the tree marks researched and redraws', () => {
+  const t = key('tech_titans'); W.eval(`openTree(${t})`);
+  const b = W.document.querySelector('#treeov .trcard:not(.done) [data-mark]');
+  const j = +b.dataset.mark; b.click();
+  assert(W.eval(`done.has(${j})`), 'researched');
+  assert(W.document.querySelector(`#treeov .trcard[data-i="${j}"]`).classList.contains('done'), 'redrawn as done');
+  W.eval('closeTree()');
+});
+check('card notes a prerequisite from a mod that is not loaded', () => {
+  const t = key('tech_titans'); W.eval(`T[${t}].pmiss=['tech_not_loaded']; openTree(${t})`);
+  try {
+    assert(W.document.querySelector(`#treeov .trcard[data-i="${t}"]`).textContent.includes("Needs a tech from a mod that isn't loaded"));
+  } finally { W.eval(`delete T[${t}].pmiss; closeTree()`); }
+});
+
 /* ---------- runner ---------- */
 const HOOK_AT = '<script>\n(function(){\n';
 fetch('../index.html').then(r => r.text()).then(html => {

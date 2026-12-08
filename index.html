@@ -295,6 +295,43 @@ html.pmlock{overflow:hidden}
 .pmbox h3{margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
 .pmbox h3 span{color:var(--fg)}
 .pmbox h4{margin:6px 0 0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+/* goal tree */
+.trov{position:fixed;inset:0;z-index:60;background:rgba(2,5,10,.72);display:flex}
+.trov[hidden]{display:none}
+.trbox{flex:1;display:flex;flex-direction:column;min-width:0;margin:max(10px,2vh) max(10px,2vw);background:var(--c-s1,var(--panel));box-shadow:inset 0 0 0 1px var(--c-line2,var(--line));color:var(--c-text,var(--fg))}
+.trhead{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--c-line,var(--line))}
+.trhead h2{margin:2px 0 0;font-size:clamp(17px,2.4vw,24px);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.trhead .eyebrow{margin:0}
+.trzoom{margin-left:auto;display:flex;gap:6px}
+.trzoom button{min-width:40px;height:40px}
+.trhead .trx{margin-left:0;align-self:center}
+.trstage{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;background:var(--c-bg,var(--bg))}
+.trstage.drag{cursor:grabbing}
+.trworld{position:absolute;left:0;top:0;transform-origin:0 0}
+.trlines{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.trlines path{fill:none;stroke:var(--c-text3,var(--faint));stroke-width:2;opacity:.75}
+.trlines path.or{stroke-dasharray:6 5}
+.trlines path.alt{opacity:.25}
+.trlines path.done{stroke:var(--c-text2,var(--muted));opacity:.45}
+.trlines path.hl{stroke:var(--c-gold,var(--ac));opacity:1;stroke-width:3}
+.trcard{position:absolute;width:208px;height:68px;display:flex;align-items:center;gap:8px;padding:0 6px 0 4px;background:var(--c-s2,var(--raise-a));box-shadow:inset 0 0 0 1px var(--c-line,var(--line)),inset 3px 0 0 var(--ac);cursor:pointer;user-select:none;-webkit-user-select:none}
+.trcard .ticon{width:34px;height:34px}
+.trcard:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.trcard.sel,.trcard.hl{box-shadow:inset 0 0 0 2px var(--c-gold,var(--ac)),inset 3px 0 0 var(--ac)}
+.trcard.done{opacity:.55}
+.trcard.done .ticon{filter:grayscale(.6)}
+.trcard.tgt{box-shadow:inset 0 0 0 2px var(--ac),inset 3px 0 0 var(--ac)}
+.trtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.trn{font-size:13px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trst{font-size:11.5px;color:var(--c-text2,var(--muted));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trcard.pm-pool .trst{color:var(--ac)}
+.trst.miss{color:var(--danger);white-space:normal;line-height:1.15}
+.trtick{order:-1;flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--c-text3,var(--faint));background:transparent;padding:0;cursor:pointer}
+.trtick[aria-pressed=true]{background:var(--ac);border-color:var(--ac)}
+.trgo{flex:0 0 auto;width:28px;height:28px;border:0;background:transparent;color:var(--c-text2,var(--muted));font-size:15px;cursor:pointer;padding:0}
+.trgo:hover,.trtick:hover{color:var(--c-text,var(--fg));border-color:var(--c-text,var(--fg))}
+.trlegend{margin:0;padding:8px 14px;font-size:12px;color:var(--c-text2,var(--muted));border-top:1px solid var(--c-line,var(--line))}
+@media (max-width:699px){.trbox{margin:0}.trhead{padding:10px}.trzoom [data-zoom=fit]{display:none}.trlegend{display:none}}
 .pmsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .pmsteps li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 60%,transparent)}
 .pmsteps li.tgt{border-color:color-mix(in srgb,var(--ac) 55%,transparent)}
@@ -3445,6 +3482,83 @@ function treeLayout(ids,edges){
   }
   return {col,row,cols,rows:C.reduce((m,L)=>Math.max(m,L.length),0)};
 }
+/* ---------- goal tree: overlay ---------- */
+let TREE_OPEN=null,TREE_G=null,TREE_L=null,TREE_HASH=false,TREE_RET=null;
+const TRW=208,TRH=68,TRGX=64,TRGY=14,TRPAD=24;
+const trX=j=>TRPAD+TREE_L.col.get(j)*(TRW+TRGX);
+const trY=j=>TRPAD+TREE_L.row.get(j)*(TRH+TRGY)+TREE_L.off.get(TREE_L.col.get(j));
+function treeEl(){
+  let ov=$('treeov');if(ov)return ov;
+  ov=document.createElement('div');ov.id='treeov';ov.className='trov';ov.hidden=true;
+  ov.innerHTML=`<div class="trbox" role="dialog" aria-modal="true" aria-labelledby="trtitle"><div class="trhead"><div><p class="eyebrow" id="treye"></p><h2 id="trtitle"></h2></div><div class="trzoom" role="group" aria-label="Zoom"><button type="button" class="hbtn" data-zoom="out" aria-label="Zoom out">−</button><button type="button" class="hbtn" data-zoom="fit">Fit</button><button type="button" class="hbtn" data-zoom="in" aria-label="Zoom in">+</button></div><button type="button" class="pmx trx" aria-label="Close tree">✕</button></div><div class="trstage"><div class="trworld"></div></div><p class="trlegend">Solid line: needed. Dashed: one of several options; faint dashes are the options not on your shortest route. Tap a tech to highlight what it needs.</p></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{
+    if(e.target.closest('.trx')){closeTree();return}
+    const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-mark="${m.dataset.mark}"]`);if(b)b.focus({preventScroll:true});return}
+    const c=e.target.closest('[data-card]');if(c){const j=+c.dataset.card;closeTree();if(PATH_OPEN!=null)closePath();showCard(j);return}
+    const card=e.target.closest('.trcard');if(card)treeSelect(+card.dataset.i);
+  });
+  /* capture on window so Esc closes only the tree, not the Path to panel under it */
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&TREE_OPEN!=null){e.stopImmediatePropagation();e.preventDefault();closeTree()}},true);
+  addEventListener('hashchange',()=>{if(TREE_OPEN!=null&&!location.hash.startsWith('#tree=')){TREE_HASH=false;closeTree()}});
+  return ov;
+}
+function openTree(i){
+  const ov=treeEl(),first=TREE_OPEN==null;
+  TREE_OPEN=i;const x=T[i],E=emp(),O=allOdds();
+  TREE_G=treeGraph(i);TREE_L=treeLayout(TREE_G.ids,TREE_G.edges);
+  /* centre each column against the tallest one */
+  const size=new Map();for(const j of TREE_G.ids){const c=TREE_L.col.get(j);size.set(c,(size.get(c)||0)+1)}
+  TREE_L.off=new Map([...size].map(([c,n])=>[c,(TREE_L.rows-n)*(TRH+TRGY)/2]));
+  const w=TRPAD*2+TREE_L.cols*(TRW+TRGX)-TRGX,h=TRPAD*2+TREE_L.rows*(TRH+TRGY)-TRGY;
+  const tag=j=>`${AREAS[T[j].a][0]}${T[j].t}`;
+  let paths='';
+  for(const e of TREE_G.edges){
+    const x1=trX(e.from)+TRW,y1=trY(e.from)+TRH/2,x2=trX(e.to),y2=trY(e.to)+TRH/2,m=(x2-x1)/2;
+    const cls=[e.or?'or':'',e.or&&!e.picked?'alt':'',done.has(e.from)?'done':''].filter(Boolean).join(' ');
+    paths+=`<path d="M${x1} ${y1}C${x1+m} ${y1} ${x2-m} ${y2} ${x2} ${y2}" data-f="${e.from}" data-t="${e.to}"${cls?` class="${cls}"`:''}/>`;
+  }
+  let cards='';
+  for(const j of TREE_G.ids){
+    const y=T[j],s=stepState(j,O,E),dn=done.has(j),nm=esc(y.n);
+    const st=s.k==='pool'?`${pct((O[j]||{}).p||0)} in your next pick`:s.txt;
+    const line=(y.pmiss&&y.pmiss.length)?`<span class="trst miss">Needs a tech from a mod that isn't loaded</span>`:`<span class="trst"><span class="pmtag">${tag(j)}</span> ${esc(st)}</span>`;
+    cards+=`<div class="trcard pm-${s.k}${dn?' done':''}${j===i?' tgt':''}" data-i="${j}" data-a="${y.a}" tabindex="0" style="left:${trX(j)}px;top:${trY(j)}px" title="${esc(y.n+' · '+tag(j)+' · '+s.txt)}"><button type="button" class="trtick" data-mark="${j}" aria-pressed="${dn}" aria-label="Mark ${nm} researched" title="Mark researched"></button>${iconHTML(y)}<div class="trtx"><b class="trn">${j===i?'★ ':''}${nm}</b>${line}</div><button type="button" class="trgo" data-card="${j}" aria-label="Open ${nm} card" title="Open card">↗</button></div>`;
+  }
+  const world=ov.querySelector('.trworld');
+  world.style.width=w+'px';world.style.height=h+'px';
+  world.innerHTML=`<svg class="trlines" width="${w}" height="${h}" aria-hidden="true">${paths}</svg>${cards}`;
+  $('treye').textContent=`Goal tree · ${AREAS[x.a]} Tier ${x.t}${x.mod?' · '+(MODNAMES[x.mod]||x.mod):''}`;
+  $('trtitle').textContent='Tree to '+x.n;
+  if(first){
+    TREE_RET=document.activeElement;ov.hidden=false;document.documentElement.classList.add('pmlock');
+    if(/^https?:/.test(location.protocol)&&location.hash!=='#tree='+x.k){location.hash='tree='+x.k;TREE_HASH=true}
+    ov.querySelector('.trx').focus({preventScroll:true});
+  }
+}
+/* tapping a tech highlights it and everything it needs inside the shown tree */
+function treeSelect(i){
+  const ov=$('treeov'),up=new Set([i]),q=[i];
+  while(q.length){const t=q.pop();for(const e of TREE_G.edges)if(e.to===t&&!up.has(e.from)){up.add(e.from);q.push(e.from)}}
+  ov.querySelectorAll('.trcard').forEach(c=>{const j=+c.dataset.i;c.classList.toggle('sel',j===i);c.classList.toggle('hl',j!==i&&up.has(j))});
+  ov.querySelectorAll('.trlines path').forEach(p=>p.classList.toggle('hl',up.has(+p.dataset.t)&&up.has(+p.dataset.f)));
+}
+/* scroll the card view to tech i, opening its tier and switching area if needed */
+function showCard(i){const x=T[i];
+  if(S.area!==x.a)selectArea(x.a);
+  let el=document.querySelector(`#bands .card[data-i="${i}"]`);
+  if(!el){TC[x.a+x.t]=false;saveTC();renderBands();el=document.querySelector(`#bands .card[data-i="${i}"]`)}
+  if(!el){const q=$('q');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}return}
+  jumpTo(el,'center');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.focus({preventScroll:true}),400)}
+function closeTree(){
+  const ov=$('treeov');if(!ov||TREE_OPEN==null)return;
+  TREE_OPEN=null;TREE_G=null;ov.hidden=true;
+  if(PATH_OPEN==null)document.documentElement.classList.remove('pmlock');
+  else openPath(PATH_OPEN);
+  if(TREE_HASH){TREE_HASH=false;history.back()}
+  if(TREE_RET&&TREE_RET.isConnected)TREE_RET.focus({preventScroll:true});else{const b=document.querySelector('#pathov [data-tree]');if(b)b.focus({preventScroll:true})}
+  TREE_RET=null;
+}
 function openPath(i){
   PATH_OPEN=i;const x=T[i],E=emp(),O=allOdds();
   const {list,groups}=stepsTo(i);
@@ -3809,7 +3923,7 @@ function umInject(){
       const x={i,n:r.n,n0:r.n,a:r.a,c:r.c,t:r.t,cost:r.cost,p:[],r:r.r,d:r.d,s:r.s,u:'',mod:m.code,k:r.k,only:'',any:[],pa:[],w:rt.w,m:rt.m,pot:rt.pot,sw:null,alln:'',_r:r};
       T.push(x);KEYIDX[r.k]=i;added.push(x)}}
   for(const x of added){const r=x._r;const miss=[];
-    x.p=r.p.map(k=>{const j=KEYIDX[k];if(j==null)miss.push(k);return j}).filter(j=>j!=null);
+    const pm=[];x.p=r.p.map(k=>{const j=KEYIDX[k];if(j==null){miss.push(k);pm.push(k)}return j}).filter(j=>j!=null);x.pmiss=pm;
     x.pa=r.pa.map(g=>g.map(k=>KEYIDX[k]).filter(j=>j!=null)).filter(g=>g.length);
     const parts=[];if(x.pot.length)parts.push(sayAll(x.pot));
     if(miss.length){parts.push('also needs '+miss.map(titleKey).join(', ')+' (from a mod that isn’t loaded)');x.pot=x.pot.concat([['not',['and']]])}
@@ -3819,11 +3933,11 @@ function umInject(){
 function umApplyOver(mods){
   const touched=new Set();
   for(const m of UM)for(const r of m.over||[]){const j=KEYIDX[r.k];if(j==null)continue;const x=T[j];
-    if(!x.umBase)x.umBase={n0:x.n0,t:x.t,cost:x.cost,p:x.p,pa:x.pa,r:x.r,d:x.d,w:x.w,m:x.m,pot:x.pot,only:x.only};touched.add(x)}
+    if(!x.umBase)x.umBase={n0:x.n0,t:x.t,cost:x.cost,p:x.p,pa:x.pa,r:x.r,d:x.d,w:x.w,m:x.m,pot:x.pot,only:x.only,pmiss:x.pmiss};touched.add(x)}
   for(const x of touched)Object.assign(x,x.umBase);
   for(const m of UM){if(mods[m.code]===false)continue;
     for(const r of m.over||[]){const j=KEYIDX[r.k];if(j==null)continue;const x=T[j];
-      x.n0=r.n||x.n0;x.t=r.t;x.cost=r.cost;x.p=r.p.map(k=>KEYIDX[k]).filter(q=>q!=null);x.pa=r.pa.map(g=>g.map(k=>KEYIDX[k]).filter(q=>q!=null)).filter(g=>g.length);x.r=r.r;x.d=r.d;
+      x.n0=r.n||x.n0;x.t=r.t;x.cost=r.cost;x.p=r.p.map(k=>KEYIDX[k]).filter(q=>q!=null);x.pmiss=r.p.filter(k=>KEYIDX[k]==null);x.pa=r.pa.map(g=>g.map(k=>KEYIDX[k]).filter(q=>q!=null)).filter(g=>g.length);x.r=r.r;x.d=r.d;
       if(r.v===2){if(!r._rt)r._rt=umRec(r);x.w=r._rt.w;x.m=r._rt.m;x.pot=r._rt.pot;x.only=sayAll(x.pot)}}}}
 async function umHandle(fileList){
   const files=[...fileList];if(!files.length)return;
@@ -4022,12 +4136,7 @@ function renderDraw(force){const host=$('drawBody');if(!host)return;
   host.innerHTML=h}
 $('drawBody').addEventListener('click',e=>{
   const m=e.target.closest('[data-more]');if(m){DRAWALL[m.dataset.more]=!DRAWALL[m.dataset.more];renderDraw();return}
-  const r=e.target.closest('[data-jump]');if(!r)return;const i=+r.dataset.jump,x=T[i];
-  if(S.area!==x.a)selectArea(x.a);
-  let el=document.querySelector(`#bands .card[data-i="${i}"]`);
-  if(!el){TC[x.a+x.t]=false;saveTC();renderBands();el=document.querySelector(`#bands .card[data-i="${i}"]`)}
-  if(!el){const q=$('q');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}return}
-  jumpTo(el,'center');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.focus({preventScroll:true}),400)});
+  const r=e.target.closest('[data-jump]');if(!r)return;showCard(+r.dataset.jump)});
 /* ---------- side panel (drawer on narrow screens) ---------- */
 (function(){const side=$('side'),btn=$('sideBtn'),scrim=$('scrim');if(!side||!btn)return;
   const set=v=>{document.body.classList.toggle('side-open',v);document.documentElement.classList.toggle('side-lock',v&&innerWidth<1100);btn.setAttribute('aria-expanded',String(v));scrim.hidden=!v;if(v)side.focus&&side.querySelector('button,input')?.focus({preventScroll:true})};
