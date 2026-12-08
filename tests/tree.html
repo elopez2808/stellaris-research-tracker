@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tree tests</title>
+<style>body{font:14px/1.5 ui-monospace,monospace;margin:16px}iframe{width:1200px;height:800px;border:1px solid #ccc}</style>
+</head>
+<body>
+<pre id="out"></pre>
+<iframe id="app"></iframe>
+<script>
+/* Tests for the goal tree. Each check runs against the real app in the iframe.
+   The app's code lives inside one function, so the test page loads index.html,
+   adds an eval hook inside that function, and runs it from srcdoc. Checks reach
+   the app's variables with W.eval(...). Run with tests/run.sh. */
+const out = document.getElementById('out');
+const checks = [];
+function check(name, fn) { checks.push([name, fn]); }
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+let W;
+/* treeLayout returns Maps, which don't cross frames cleanly: convert inside the app. */
+const lay = (ids, edges) => W.eval(`(()=>{const L=treeLayout(${JSON.stringify(ids)},${JSON.stringify(edges)});return {col:Object.fromEntries(L.col),row:Object.fromEntries(L.row),cols:L.cols,rows:L.rows}})()`);
+const graph = t => W.eval(`JSON.parse(JSON.stringify(treeGraph(${t})))`);
+const key = k => W.eval(`KEYIDX[${JSON.stringify(k)}]`);
+
+/* ---------- Task 1: graph and layout ---------- */
+check('graph includes target and its chain', () => {
+  const t = key('tech_lasers_3');
+  const g = graph(t);
+  const chain = W.eval(`stepsTo(${t}).list`);
+  assert(g.ids.includes(t), 'target missing');
+  for (const j of chain) assert(g.ids.includes(j), 'chain tech missing: ' + j);
+  assert(new Set(g.ids).size === g.ids.length, 'no duplicates');
+});
+check('every edge has both ends in ids', () => {
+  for (const k of ['tech_lasers_3', 'tech_titans', 'tech_battleships']) {
+    const g = graph(key(k));
+    assert(g.edges.length > 0, k + ' has no edges');
+    for (const e of g.edges) assert(g.ids.includes(e.from) && g.ids.includes(e.to), k + ' edge end missing');
+  }
+});
+check('columns follow steps', () => {
+  const t = key('tech_titans');
+  const g = graph(t), L = lay(g.ids, g.edges);
+  for (const e of g.edges) assert(L.col[e.to] > L.col[e.from], 'line runs left to right');
+  assert(L.col[t] === L.cols - 1, 'target in last column');
+});
+check('researched target shows itself plus direct prerequisites', () => {
+  const t = key('tech_lasers_3'); W.eval(`done.add(${t})`);
+  const g = graph(t), p = W.eval(`T[${t}].p.filter(j=>vis(T[j]))`);
+  assert(g.ids.length === 1 + p.length, `got ${g.ids.length}, want ${1 + p.length}`);
+});
+check('layout survives a prerequisite loop', () => {
+  const L = lay([1, 2, 3], [{ from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 1 }]);
+  assert([1, 2, 3].every(i => Number.isInteger(L.col[i])), 'missing column');
+});
+check('hidden either/or option is left out', () => {
+  /* No built-in either/or option belongs to a mod, so simulate an imported one:
+     mark Titans' Stinger option as a Giga tech and switch Giga off. */
+  const t = key('tech_titans'), j = key('tech_stinger_growth_2');
+  assert(W.eval(`T[${t}].pa.some(g=>g.includes(${j}))`), 'fixture: Titans has the either/or option');
+  const before = W.eval('emp().mods.g');
+  W.eval(`T[${j}].mod='g'; emp().mods.g=false`);
+  try {
+    assert(!W.eval(`vis(T[${j}])`), 'fixture: option is hidden');
+    const g = graph(t);
+    assert(!g.ids.includes(j), 'hidden option drawn');
+  } finally {
+    W.eval(`T[${j}].mod=''; emp().mods.g=${JSON.stringify(before)}`);
+  }
+});
+
+/* ---------- runner ---------- */
+const HOOK_AT = '<script>\n(function(){\n';
+fetch('../index.html').then(r => r.text()).then(html => {
+  if (!html.includes(HOOK_AT)) { out.textContent = 'FAIL setup: app entry not found\nDONE 0 passed, 1 failed\n'; return; }
+  html = html.replace(HOOK_AT, HOOK_AT + 'window.__ev=s=>eval(s);\n')
+             .replace('<head>', `<head><base href="${new URL('../', location.href)}">`);
+  const f = document.getElementById('app');
+  f.addEventListener('load', run, { once: true });
+  f.srcdoc = html;
+});
+function run() {
+  const win = document.getElementById('app').contentWindow;
+  W = { eval: s => win.__ev(s), document: win.document };
+  let pass = 0, fail = 0;
+  for (const [name, fn] of checks) {
+    try { W.eval('done.clear()'); fn(); out.textContent += 'PASS ' + name + '\n'; pass++; }
+    catch (e) { out.textContent += 'FAIL ' + name + ': ' + e.message + '\n'; fail++; }
+  }
+  out.textContent += `DONE ${pass} passed, ${fail} failed\n`;
+}
+</script>
+</body>
+</html>

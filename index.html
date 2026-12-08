@@ -3395,6 +3395,56 @@ function stepState(i,O,E){
   if(st.state==='tier')return {k:'tier',txt:`Waiting for ${AREAS[x.a]} Tier ${x.t} to open`};
   return {k:'prereq',txt:'Needs earlier steps first'};
 }
+/* ---------- goal tree: which techs to show, and where ---------- */
+/* Techs and links for the tree to `target`: the chain stepsTo() finds, every option of its
+   either/or groups, and the researched techs one step back. Built from live data each time,
+   so imported mods and mod switches are always reflected. Hidden techs are never included. */
+function treeGraph(target){
+  const V=i=>vis(T[i]),ids=new Set([target]);
+  let groups=[];
+  if(done.has(target)){for(const p of T[target].p)if(V(p))ids.add(p)}
+  else{
+    const s=stepsTo(target);groups=s.groups;
+    for(const j of s.list)if(V(j))ids.add(j);
+    for(const g of groups)for(const o of g.opts)if(V(o))ids.add(o);
+    for(const j of [...ids]){if(done.has(j))continue;const y=T[j];
+      for(const p of [...y.p,...(y.pa||[]).flat(),...y.any])if(done.has(p)&&V(p))ids.add(p)}
+  }
+  const edges=[],seen=new Set();
+  const add=(from,to,or,picked)=>{const k=from+'>'+to;if(!ids.has(from)||seen.has(k))return;seen.add(k);edges.push({from,to,or,picked})};
+  for(const to of ids){const y=T[to];
+    for(const p of y.p)add(p,to,false,true);
+    for(const g of [...(y.pa||[]),...(y.any.length?[y.any]:[])]){
+      const gp=groups.find(q=>q.for===to&&q.opts===g);
+      for(const o of g)add(o,to,true,done.has(o)||(gp?gp.pick===o:false))}
+  }
+  return {ids:[...ids],edges};
+}
+/* Columns are steps: a tech sits one column right of its furthest shown prerequisite, so every
+   line runs left to right. A link that would close a loop (bad mod data) is ignored. Rows start
+   in area/category/name order, then four barycenter passes pull linked techs level to cut crossings. */
+function treeLayout(ids,edges){
+  const inE=new Map(ids.map(i=>[i,[]])),outE=new Map(ids.map(i=>[i,[]]));
+  for(const e of edges)if(inE.has(e.to)&&inE.has(e.from)&&e.from!==e.to){inE.get(e.to).push(e.from);outE.get(e.from).push(e.to)}
+  const col=new Map(),stack=new Set();
+  const depth=i=>{
+    if(col.has(i))return col.get(i);if(stack.has(i))return -1;
+    stack.add(i);let d=0;for(const p of inE.get(i)){const c=depth(p);if(c>=0)d=Math.max(d,c+1)}
+    stack.delete(i);d=Math.min(d,ids.length);col.set(i,d);return d};
+  ids.forEach(depth);
+  const cols=ids.length?Math.max(...col.values())+1:0,C=[];
+  for(let c=0;c<cols;c++)C.push([]);
+  const AO={p:0,s:1,e:2};
+  ids.slice().sort((a,b)=>AO[T[a].a]-AO[T[b].a]||CATS.indexOf(T[a].c)-CATS.indexOf(T[b].c)||T[a].n.localeCompare(T[b].n)).forEach(i=>C[col.get(i)].push(i));
+  const row=new Map();const pack=()=>C.forEach(L=>L.forEach((i,r)=>row.set(i,r)));pack();
+  const bary=(c,nb)=>{const L=C[c],key=new Map(L.map((i,r)=>{const n=nb.get(i);return [i,n.length?n.reduce((s,j)=>s+row.get(j),0)/n.length:r]}));
+    L.sort((a,b)=>key.get(a)-key.get(b));L.forEach((i,r)=>row.set(i,r))};
+  for(let pass=0;pass<4;pass++){
+    if(pass%2===0)for(let c=1;c<cols;c++)bary(c,inE);
+    else for(let c=cols-2;c>=0;c--)bary(c,outE);
+  }
+  return {col,row,cols,rows:C.reduce((m,L)=>Math.max(m,L.length),0)};
+}
 function openPath(i){
   PATH_OPEN=i;const x=T[i],E=emp(),O=allOdds();
   const {list,groups}=stepsTo(i);
