@@ -265,7 +265,7 @@ libraries. Testing runs in the browser (Node isn't installed on this machine).
 
 - [ ] **Step 4: Run the checks and confirm all pass**
 
-  Expected: `DONE 10 passed, 0 failed`.
+  Expected: `DONE 9 passed, 0 failed`.
 
   Manual check in the preview:
   - Open Titans' Path to, then `W.openTree`. Ticking a card updates the card
@@ -327,7 +327,7 @@ libraries. Testing runs in the browser (Node isn't installed on this machine).
 
 - [ ] **Step 4: Run the checks and confirm all pass**
 
-  Expected: `DONE 9 passed, 0 failed`.
+  Expected: `DONE 10 passed, 0 failed`.
 
   Manual check in the preview at the mobile preset (375 px):
   - One-finger drag pans, and the page behind doesn't move.
