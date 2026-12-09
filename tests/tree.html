@@ -289,9 +289,11 @@ check('tapping a tree card opens its requirements beside it', () => {
     assert(p.querySelector('h3').textContent === W.eval('T[KEYIDX.tech_cruisers].n'), 'title');
     assert(p.querySelectorAll('.trreq li').length === W.eval('treeReqs(KEYIDX.tech_cruisers).rows.length'), 'one li per row');
     const cr = c.getBoundingClientRect(), pr = p.getBoundingClientRect();
-    assert(pr.left >= cr.right - 1 || pr.right <= cr.left + 1, 'beside the card, not over it');
+    assert(pr.left >= cr.right - 1 || pr.right <= cr.left + 1 || pr.top >= cr.bottom - 1 || pr.bottom <= cr.top + 1, 'beside the card, not over it');
     W.eval('trZoomAt(1.3,200,200)'); const cr2 = c.getBoundingClientRect(), pr2 = p.getBoundingClientRect();
-    assert(Math.abs((pr2.top - cr2.top) - (pr.top - cr.top)) < 3, 'follows pan/zoom');
+    // the gap to the card edge the pop-out sits against stays the same
+    const gap = (p_, c_) => ({ r: p_.left - c_.right, l: c_.left - p_.right, b: p_.top - c_.bottom, a: c_.top - p_.bottom })[p.dataset.side];
+    assert(Math.abs(gap(pr2, cr2) - gap(pr, cr)) < 3, `follows pan/zoom (side ${p.dataset.side}: gap ${Math.round(gap(pr, cr))} → ${Math.round(gap(pr2, cr2))})`);
   } finally { W.eval('closeTree()'); }
 });
 check('ticking from the pop-out keeps it open with fresh marks', () => {
