@@ -116,6 +116,52 @@ check('Path to panel has a Show as tree button that opens the tree', () => {
   } finally { W.eval('closeTree(); closePath()'); }
 });
 
+/* ---------- Stage 2, Task 1: plan data ---------- */
+check('plan add, order, move and remove', () => {
+  W.eval('planKeys().length=0');
+  const a = key('tech_titans'), b = key('tech_lasers_3');
+  W.eval(`planToggle(${a}); planToggle(${b})`);
+  assert(JSON.stringify(W.eval('planGoals()')) === JSON.stringify([a, b]), 'order');
+  W.eval(`planMove(${b}, -1)`); assert(W.eval('planGoals()')[0] === b, 'moved up');
+  W.eval(`planToggle(${a})`); assert(!W.eval(`planHas(${a})`), 'removed');
+  W.eval('planKeys().length=0; commit()');
+});
+check('plan steps are goals plus their chains, not unpicked options', () => {
+  W.eval('planKeys().length=0'); const t = key('tech_titans'); W.eval(`planToggle(${t})`);
+  const s = W.eval('[...planSteps()]'), chain = W.eval(`stepsTo(${t}).list`);
+  assert(s.includes(t) && chain.every(j => s.includes(j)), 'chain on plan');
+  const unpicked = W.eval(`(()=>{const g=stepsTo(${t}).groups.find(g=>g.for===${t});return g?g.opts.filter(o=>o!==g.pick):[]})()`);
+  assert(unpicked.length > 0, 'fixture: Titans has an unpicked option');
+  assert(unpicked.every(j => !s.includes(j) || chain.includes(j)), 'unpicked option not on plan');
+  W.eval('planKeys().length=0; commit()');
+});
+check('plan survives the backup code and keeps unknown keys', () => {
+  W.eval(`planKeys().length=0; planKeys().push('tech_titans','tech_from_missing_mod'); commit()`);
+  const code = W.eval(`'STR1:'+b64e(JSON.stringify(S))`);
+  W.eval('planKeys().length=0; commit()');
+  W.eval(`adopt(JSON.parse(b64d(${JSON.stringify(code)}.slice(5)))); commit()`);
+  assert(JSON.stringify(W.eval('planKeys()')) === '["tech_titans","tech_from_missing_mod"]', W.eval('JSON.stringify(planKeys())'));
+  assert(W.eval('planGoals()').length === 1, 'unknown key hidden');
+  W.eval('planKeys().length=0; commit()');
+});
+check('plan follows the campaign', () => {
+  W.eval(`planKeys().length=0; planToggle(KEYIDX.tech_titans)`);
+  const cur = W.eval('S.cur');
+  W.eval(`S.camps['Plan test']={dk:''}; S.cur='Plan test'; loadDone()`);
+  try { assert(W.eval('planGoals()').length === 0, 'new campaign has an empty plan'); }
+  finally { W.eval(`S.cur=${JSON.stringify(cur)}; delete S.camps['Plan test']; loadDone()`); }
+  assert(W.eval('planGoals()').length === 1, 'plan back');
+  W.eval('planKeys().length=0; commit()');
+});
+check('goal from a switched-off mod is hidden but kept', () => {
+  const g = W.eval(`T.find(x=>x.mod==='g').k`);
+  W.eval(`planKeys().length=0; planKeys().push(${JSON.stringify(g)}); emp().mods.g=false; refreshVis()`);
+  try {
+    assert(W.eval('planGoals()').length === 0, 'hidden');
+    assert(W.eval('planKeys()').length === 1, 'kept');
+  } finally { W.eval('emp().mods.g=true; refreshVis(); planKeys().length=0; commit()'); }
+});
+
 /* ---------- Review fixes: URL hash on the real page ----------
    These run against the real index.html (iframe #live, served over http), because the
    #tree= hash is only used on http(s) pages. They drive the UI like a person would. */

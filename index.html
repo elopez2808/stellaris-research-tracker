@@ -3433,6 +3433,18 @@ function stepState(i,O,E){
   if(st.state==='tier')return {k:'tier',txt:`Waiting for ${AREAS[x.a]} Tier ${x.t} to open`};
   return {k:'prereq',txt:'Needs earlier steps first'};
 }
+/* ---------- plan: pinned goals per campaign ---------- */
+/* Stored as tech keys on the campaign, so backup codes and campaign files carry it. Keys that
+   don't resolve (a mod that isn't loaded) are kept but not shown. */
+function planKeys(){const c=S.camps[S.cur]||(S.camps[S.cur]={dk:''});if(!Array.isArray(c.plan))c.plan=[];return c.plan}
+function planGoals(){return planKeys().map(k=>KEYIDX[k]).filter(j=>j!=null&&vis(T[j]))}
+function planHas(i){return planKeys().includes(T[i].k)}
+function planToggle(i){const P=planKeys(),k=T[i].k,at=P.indexOf(k);if(at<0)P.push(k);else P.splice(at,1);commit()}
+function planMove(i,d){const P=planKeys(),G=planGoals(),at=G.indexOf(i),to=G[at+d];if(at<0||to==null)return;
+  const a=P.indexOf(T[i].k),b=P.indexOf(T[to].k);[P[a],P[b]]=[P[b],P[a]];commit()}
+function planClearDone(){const P=planKeys();for(let n=P.length-1;n>=0;n--){const j=KEYIDX[P[n]];if(j!=null&&done.has(j))P.splice(n,1)}commit()}
+/* goals plus the route stepsTo() picks to each; either/or options it didn't pick aren't on the plan */
+function planSteps(){const s=new Set();for(const g of planGoals()){s.add(g);for(const j of stepsTo(g).list)s.add(j)}return s}
 /* ---------- goal tree: which techs to show, and where ---------- */
 /* Techs and links for the tree to `target`: the chain stepsTo() finds, every option of its
    either/or groups, and the researched techs one step back. Built from live data each time,
