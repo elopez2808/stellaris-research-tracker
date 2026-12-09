@@ -3301,8 +3301,11 @@ function renderAll(){renderCamps();renderTop();renderBands();renderEmpire()}
 
 
 /* ---------- events ---------- */
-function toggle(i){done.has(i)?done.delete(i):done.add(i);commit();renderTop();
-  const y=window.scrollY;renderBands();window.scrollTo(0,y)}
+function toggle(i){done.has(i)?done.delete(i):done.add(i);commit();renderTop();keepCard(i,renderBands)}
+/* Bands use content-visibility:auto, so a re-render forgets the measured height of
+   off-screen bands and the page shifts. Hold the card the user acted on in place. */
+function keepCard(i,fn){const q=()=>document.querySelector(`#bands .card[data-i="${i}"]`),c=q(),t=c&&c.getBoundingClientRect().top,y=window.scrollY;fn();const n=q();
+  if(c&&n&&t>-c.offsetHeight&&t<innerHeight)window.scrollBy(0,n.getBoundingClientRect().top-t);else window.scrollTo(0,y)}
 $('bands').addEventListener('click',e=>{
   const hd=e.target.closest('.bandhead');
   if(hd&&!e.target.closest('a')){const btn=hd.querySelector('.bcol'),sec=hd.closest('.band'),top=sec.getBoundingClientRect().top;const ck=btn.dataset.ck;TC[ck]=btn.getAttribute('aria-expanded')==='true';saveTC();renderBands();const n=$(sec.id);if(n&&top<0)window.scrollBy(0,n.getBoundingClientRect().top-top);return}
@@ -3312,7 +3315,7 @@ $('bands').addEventListener('click',e=>{
   const f=e.target.closest('.tseg button');
   if(f){const sec=f.closest('.band'),top=sec.getBoundingClientRect().top;TF[f.dataset.tk]=f.dataset.m;try{localStorage.setItem(LS+'-tf',JSON.stringify(TF))}catch(_){}
     renderBands();const n=$(sec.id);if(n)window.scrollBy(0,n.getBoundingClientRect().top-top);return}
-  const ps=e.target.closest('.card [data-plan]');if(ps){const i=ps.dataset.plan;planToggle(+i);planChanged();const b=document.querySelector(`#bands .card [data-plan="${i}"]`);if(b)b.focus({preventScroll:true});return}
+  const ps=e.target.closest('.card [data-plan]');if(ps){const i=ps.dataset.plan;planToggle(+i);keepCard(i,planChanged);const b=document.querySelector(`#bands .card [data-plan="${i}"]`);if(b)b.focus({preventScroll:true});return}
   const c=e.target.closest('.card');if(c)toggle(+c.dataset.i)});
 try{Object.assign(TF,JSON.parse(localStorage.getItem(LS+'-tf')||'{}'))}catch(_){}
 $('bands').addEventListener('keydown',e=>{if(e.target.closest('[data-plan]'))return;const c=e.target.closest('.card');if(c&&(e.key===' '||e.key==='Enter')){e.preventDefault();const i=+c.dataset.i;toggle(i);const n=document.querySelector(`.card[data-i="${i}"]`);n&&n.focus()}});
@@ -3475,7 +3478,7 @@ function planHas(i){return planKeys().includes(T[i].k)}
 function planToggle(i){const P=planKeys(),k=T[i].k,at=P.indexOf(k);if(at<0)P.push(k);else P.splice(at,1);commit()}
 function planMove(i,d){const P=planKeys(),G=planGoals(),at=G.indexOf(i),to=G[at+d];if(at<0||to==null)return;
   const a=P.indexOf(T[i].k),b=P.indexOf(T[to].k);[P[a],P[b]]=[P[b],P[a]];commit()}
-function planClearDone(){const P=planKeys();for(let n=P.length-1;n>=0;n--){const j=KEYIDX[P[n]];if(j!=null&&done.has(j))P.splice(n,1)}commit()}
+function planClearDone(){const P=planKeys();for(let n=P.length-1;n>=0;n--){const j=KEYIDX[P[n]];if(j!=null&&done.has(j)&&vis(T[j]))P.splice(n,1)}commit()}
 /* goals plus the route stepsTo() picks to each; either/or options it didn't pick aren't on the plan */
 function planSteps(){const s=new Set();for(const g of planGoals()){s.add(g);for(const j of stepsTo(g).list)s.add(j)}return s}
 /* ---------- goal tree: which techs to show, and where ---------- */

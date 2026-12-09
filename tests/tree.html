@@ -240,6 +240,16 @@ check('narrow-screen Show plan chip tracks the plan and opens it', () => {
   } finally { W.eval('closeTree(); planKeys().length=0; commit(); renderTop()'); }
 });
 
+/* ---------- Stage 2 review fixes ---------- */
+check('Clear finished keeps researched goals that are hidden by a mod switch', () => {
+  const g = W.eval(`T.find(x=>x.mod==='g').i`), k = W.eval(`T[${g}].k`);
+  W.eval(`planKeys().length=0; planKeys().push(${JSON.stringify(k)}); done.add(${g}); emp().mods.g=false; refreshVis()`);
+  try {
+    W.eval('planClearDone()');
+    assert(W.eval('planKeys()').includes(k), 'hidden goal kept');
+  } finally { W.eval(`done.delete(${g}); emp().mods.g=true; refreshVis(); planKeys().length=0; commit()`); }
+});
+
 /* ---------- Review fixes: URL hash on the real page ----------
    These run against the real index.html (iframe #live, served over http), because the
    #tree= hash is only used on http(s) pages. They drive the UI like a person would. */
@@ -271,6 +281,19 @@ check('Back closes the tree and Forward reopens it (live page)', async () => {
   d.querySelector('#treeov .trx').click(); await sleep(400);
   assert(!w.location.hash.startsWith('#tree='), 'hash cleared after closing');
   const p = d.querySelector('#pathov'); if (p && !p.hidden) p.querySelector('.pmx').click();
+});
+
+check('starring or ticking a card keeps it where it is on screen (live page)', async () => {
+  const w = L(), d = w.document;
+  const cards = [...d.querySelectorAll('#bands .card')], i = cards[Math.floor(cards.length * 0.6)].dataset.i;
+  const card = () => d.querySelector(`#bands .card[data-i="${i}"]`);
+  card().scrollIntoView({ block: 'center' }); await sleep(500);
+  const top = () => Math.round(card().getBoundingClientRect().top), moves = [];
+  for (const [what, act] of [['star', () => card().querySelector('[data-plan]').click()], ['unstar', () => card().querySelector('[data-plan]').click()], ['tick', () => card().click()], ['untick', () => card().click()]]) {
+    const t0 = top(); act(); await sleep(400); const t1 = top();
+    if (Math.abs(t1 - t0) > 2) moves.push(`${what} ${t0}→${t1}`);
+  }
+  assert(!moves.length, moves.join(', '));
 });
 
 /* ---------- runner ---------- */
