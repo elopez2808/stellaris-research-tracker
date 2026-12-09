@@ -278,6 +278,45 @@ check('treeReqs covers either/or groups, missing mod techs and event-only techs'
   assert(/^Not a random draw/.test(W.eval(`treeReqs(${ev0})`).how), 'event-only');
 });
 
+/* ---------- Tree requirements, Task 2: the pop-out ---------- */
+check('tapping a tree card opens its requirements beside it', () => {
+  W.eval('openTree(KEYIDX.tech_cruisers)');
+  try {
+    const c = W.document.querySelector(`#treeov .trcard[data-i="${key('tech_cruisers')}"]`);
+    c.click();
+    const p = W.document.getElementById('trpop');
+    assert(p && !p.hidden, 'pop-out shown');
+    assert(p.querySelector('h3').textContent === W.eval('T[KEYIDX.tech_cruisers].n'), 'title');
+    assert(p.querySelectorAll('.trreq li').length === W.eval('treeReqs(KEYIDX.tech_cruisers).rows.length'), 'one li per row');
+    const cr = c.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    assert(pr.left >= cr.right - 1 || pr.right <= cr.left + 1, 'beside the card, not over it');
+    W.eval('trZoomAt(1.3,200,200)'); const cr2 = c.getBoundingClientRect(), pr2 = p.getBoundingClientRect();
+    assert(Math.abs((pr2.top - cr2.top) - (pr.top - cr.top)) < 3, 'follows pan/zoom');
+  } finally { W.eval('closeTree()'); }
+});
+check('ticking from the pop-out keeps it open with fresh marks', () => {
+  W.eval('openTree(KEYIDX.tech_cruisers)'); const d = key('tech_destroyers');
+  try {
+    W.document.querySelector(`#treeov .trcard[data-i="${key('tech_cruisers')}"]`).click();
+    W.document.querySelector(`#treeov .trcard[data-i="${d}"]`).click();
+    W.document.querySelector('#trpop [data-mark]').click();
+    assert(W.eval('done.has(' + d + ')') && W.eval('TREE_POP') === d, 'still on Destroyers after re-render');
+    assert(!W.document.getElementById('trpop').hidden, 'still shown');
+  } finally { W.eval(`done.delete(${d}); commit(); closeTree()`); }
+});
+check('Esc closes the pop-out first and returns focus to the card', () => {
+  W.eval('openTree(KEYIDX.tech_cruisers)'); const k = key('tech_cruisers');
+  const win = W.document.defaultView, KE = win.KeyboardEvent;
+  try {
+    const card = W.document.querySelector(`#treeov .trcard[data-i="${k}"]`); card.focus();
+    card.dispatchEvent(new KE('keydown', { key: 'Enter', bubbles: true }));
+    assert(!W.document.getElementById('trpop').hidden, 'Enter opens');
+    win.dispatchEvent(new KE('keydown', { key: 'Escape', bubbles: true }));
+    assert(W.document.getElementById('trpop').hidden && W.eval('TREE_OPEN') != null, 'pop-out closed, tree open');
+    assert(W.document.activeElement.dataset.i == k, 'focus back on card');
+  } finally { W.eval('closeTree()'); }
+});
+
 /* ---------- Review fixes: URL hash on the real page ----------
    These run against the real index.html (iframe #live, served over http), because the
    #tree= hash is only used on http(s) pages. They drive the UI like a person would. */

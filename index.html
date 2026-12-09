@@ -305,6 +305,20 @@ html.pmlock{overflow:hidden}
 .trzoom{margin-left:auto;display:flex;gap:6px}
 .trzoom button{min-width:40px;height:40px}
 .trhead .trx{margin-left:0;align-self:center}
+.trpop{position:absolute;z-index:3;width:264px;max-height:calc(100% - 16px);overflow:auto;padding:12px 14px 14px;background:var(--c-s1,var(--raise-a));color:var(--c-text,var(--fg));box-shadow:0 0 0 1px var(--c-line2,var(--line)),0 10px 28px rgba(0,0,0,.4);border-radius:2px;font-size:13px;line-height:1.4;cursor:auto}
+.trpop h3{margin:0 28px 8px 0;font-size:15px;line-height:1.25}
+.trpopx{position:absolute;right:4px;top:4px;width:32px;height:32px;border:0;padding:0;background:transparent;color:var(--c-text2,var(--muted));font-size:14px;cursor:pointer}
+.trpopx:hover{color:var(--c-text,var(--fg))}
+.trreq{list-style:none;margin:0 0 8px;padding:0}
+.trreq li{position:relative;padding:3px 0 3px 20px}
+.trreq li::before{position:absolute;left:0;top:3px;font-weight:700}
+.trreq li.ok{color:var(--c-text2,var(--muted))}
+.trreq li.ok::before{content:'✓';color:var(--soc)}
+.trreq li.no::before{content:'✗';color:var(--c-gold,var(--ac))}
+.trreq .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.trhow{margin:0 0 10px;padding-top:8px;border-top:1px solid var(--c-line,var(--line));color:var(--c-text2,var(--muted))}
+.trpopb{display:flex;flex-wrap:wrap;gap:6px}
+.trpop.sheet{left:0;right:0;top:auto;bottom:0;width:auto;max-height:60%;border-radius:0}
 .trstage{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;background:var(--c-bg,var(--bg))}
 .trstage.drag{cursor:grabbing}
 .trworld{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -3554,9 +3568,28 @@ const TRW=232,TRH=68,TRGX=64,TRGY=14,TRPAD=24;
 const trX=j=>TRPAD+TREE_L.col.get(j)*(TRW+TRGX);
 const trY=j=>TRPAD+TREE_L.row.get(j)*(TRH+TRGY)+TREE_L.off.get(TREE_L.col.get(j));
 /* pan and zoom: one transform on .trworld, kept for the life of the page */
-let TREE_VIEW={x:0,y:0,z:1};const TRZMIN=.35,TRZMAX=1.5;
+let TREE_POP=null,TREE_VIEW={x:0,y:0,z:1};const TRZMIN=.35,TRZMAX=1.5;
 const trClamp=z=>Math.min(TRZMAX,Math.max(TRZMIN,z));
-function trApply(){$('treeov').querySelector('.trworld').style.transform=`translate(${TREE_VIEW.x}px,${TREE_VIEW.y}px) scale(${TREE_VIEW.z})`}
+function trApply(){$('treeov').querySelector('.trworld').style.transform=`translate(${TREE_VIEW.x}px,${TREE_VIEW.y}px) scale(${TREE_VIEW.z})`;trPopPlace()}
+/* requirements pop-out: sits beside the tapped card (or as a bottom sheet on phones), outside the
+   scaled world so its text stays readable at any zoom */
+function trPopOpen(i){const p=$('trpop');if(!p)return;TREE_POP=i;const x=T[i],r=treeReqs(i),dn=done.has(i),ph=planHas(i),nm=esc(x.n);
+  p.innerHTML=`<button type="button" class="trpopx" aria-label="Close details" title="Close">✕</button><h3 id="trpoph">${nm}</h3>`+
+    `<ul class="trreq">${r.rows.map(w=>`<li class="${w.ok?'ok':'no'}"><span class="sr">${w.ok?'Met: ':'Not yet: '}</span>${esc(w.txt)}</li>`).join('')}</ul>`+
+    `<p class="trhow">${esc(r.how)}</p><div class="trpopb">`+
+    `<button type="button" class="hbtn" data-mark="${i}" aria-pressed="${dn}">${dn?'Unmark researched':'Mark researched'}</button>`+
+    `<button type="button" class="hbtn" data-plan="${i}" aria-pressed="${ph}">${ph?'Remove from plan':'Add to plan'}</button>`+
+    `<button type="button" class="hbtn" data-card="${i}">Open card</button></div>`;
+  p.hidden=false;trPopPlace()}
+function trPopClose(refocus){const p=$('trpop'),i=TREE_POP;TREE_POP=null;if(p)p.hidden=true;
+  if(refocus&&i!=null){const c=$('treeov').querySelector(`.trcard[data-i="${i}"]`);if(c)c.focus({preventScroll:true})}}
+function trPopPlace(){const p=$('trpop');if(!p||p.hidden||TREE_POP==null)return;
+  const sheet=matchMedia('(max-width:559px)').matches;p.classList.toggle('sheet',sheet);if(sheet){p.style.left=p.style.top='';return}
+  const c=$('treeov').querySelector(`.trcard[data-i="${TREE_POP}"]`);if(!c)return;
+  const st=p.parentElement.getBoundingClientRect(),cr=c.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight,g=10;
+  let l=cr.right-st.left+g;if(l+pw>st.width-8){const l2=cr.left-st.left-g-pw;l=l2>=8?l2:Math.max(8,st.width-pw-8)}
+  const t=Math.min(Math.max(8,cr.top-st.top),Math.max(8,st.height-ph-8));
+  p.style.left=Math.round(l)+'px';p.style.top=Math.round(t)+'px'}
 function trZoomAt(z,cx,cy){const v=TREE_VIEW;z=trClamp(z);v.x=cx-(cx-v.x)*z/v.z;v.y=cy-(cy-v.y)*z/v.z;v.z=z;trApply()}
 function trStage(){const r=$('treeov').querySelector('.trstage').getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,t:r.top}}
 /* fit the whole tree; on narrow screens fit the last two columns so the goal is in view */
@@ -3590,7 +3623,7 @@ function trWire(ov){
     if(e.key==='+'||e.key==='='){const s=trStage();trZoomAt(TREE_VIEW.z*1.25,s.w/2,s.h/2);e.preventDefault();return}
     if(e.key==='-'||e.key==='_'){const s=trStage();trZoomAt(TREE_VIEW.z/1.25,s.w/2,s.h/2);e.preventDefault();return}
     const card=e.target.closest&&e.target.closest('.trcard');if(!card)return;
-    if(e.key==='Enter'&&e.target===card){treeSelect(+card.dataset.i);e.preventDefault();return}
+    if(e.key==='Enter'&&e.target===card){const i=+card.dataset.i;treeSelect(i);trPopOpen(i);const x=$('trpop').querySelector('.trpopx');if(x)x.focus({preventScroll:true});e.preventDefault();return}
     const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!dir)return;e.preventDefault();
     const i=+card.dataset.i,c=TREE_L.col.get(i),y=trY(i);let best=null,bd=Infinity;
     for(const j of TREE_G.ids){if(j===i)continue;const cj=TREE_L.col.get(j),yj=trY(j);
@@ -3603,20 +3636,29 @@ function treeEl(){
   let ov=$('treeov');if(ov)return ov;
   ov=document.createElement('div');ov.id='treeov';ov.className='trov';ov.hidden=true;
   ov.innerHTML=`<div class="trbox" role="dialog" aria-modal="true" aria-labelledby="trtitle"><div class="trhead"><div><p class="eyebrow" id="treye"></p><h2 id="trtitle"></h2></div><div class="trzoom" role="group" aria-label="Zoom"><button type="button" class="hbtn" data-zoom="out" aria-label="Zoom out">−</button><button type="button" class="hbtn" data-zoom="fit">Fit</button><button type="button" class="hbtn" data-zoom="in" aria-label="Zoom in">+</button></div><button type="button" class="pmx trx" aria-label="Close tree">✕</button></div><div class="trplan" hidden></div><div class="trstage"><p class="trempty" hidden>No goals yet. Tap ☆ on any card, or use Add to plan in its Path to panel.</p><div class="trworld"></div></div><p class="trlegend">Solid line: needed. Dashed: one of several options; faint dashes are the options not on your shortest route. Tap a tech to highlight what it needs.</p></div>`;
-  document.body.appendChild(ov);trWire(ov);
+  document.body.appendChild(ov);
+  ov.querySelector('.trstage').insertAdjacentHTML('beforeend','<div class="trpop" id="trpop" role="dialog" aria-labelledby="trpoph" hidden></div>');
+  /* pressing inside the pop-out must not start a pan */
+  $('trpop').addEventListener('pointerdown',e=>e.stopPropagation());
+  trWire(ov);
   ov.addEventListener('click',e=>{
+    if(e.target.closest('.trpopx')){trPopClose(true);return}
     if(e.target.closest('.trx')){closeTree();return}
     const z=e.target.closest('[data-zoom]');if(z){const s=trStage(),k=z.dataset.zoom;if(k==='fit')trFit();else trZoomAt(TREE_VIEW.z*(k==='in'?1.25:1/1.25),s.w/2,s.h/2);return}
-    const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-mark="${m.dataset.mark}"]`);if(b)b.focus({preventScroll:true});return}
+    const inPop=!!e.target.closest('#trpop'),pre=inPop?'#trpop ':'';
+    const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openTree(TREE_OPEN);const b=$('treeov').querySelector(`${pre}[data-mark="${m.dataset.mark}"]`);if(b)b.focus({preventScroll:true});return}
     const c=e.target.closest('[data-card]');if(c){const j=+c.dataset.card;if(PATH_OPEN!=null)closePath();closeTree(()=>showCard(j));return}
-    const pl=e.target.closest('[data-plan]');if(pl){planToggle(+pl.dataset.plan);planChanged();openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-plan="${pl.dataset.plan}"]`);if(b)b.focus({preventScroll:true});return}
+    const pl=e.target.closest('[data-plan]');if(pl){planToggle(+pl.dataset.plan);planChanged();openTree(TREE_OPEN);const b=$('treeov').querySelector(`${pre}[data-plan="${pl.dataset.plan}"]`);if(b)b.focus({preventScroll:true});return}
     const pm=e.target.closest('[data-pmove]');if(pm){const [j,d]=pm.dataset.pmove.split(':').map(Number);planMove(j,d);planChanged();openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-pmove="${pm.dataset.pmove}"]`);if(b)b.focus({preventScroll:true});return}
     const pd=e.target.closest('[data-pdel]');if(pd){planToggle(+pd.dataset.pdel);planChanged();openTree(TREE_OPEN);return}
     if(e.target.closest('[data-pclear]')){planClearDone();planChanged();openTree(TREE_OPEN);return}
-    const card=e.target.closest('.trcard');if(card)treeSelect(+card.dataset.i);
+    if(inPop)return;
+    const card=e.target.closest('.trcard');if(card){treeSelect(+card.dataset.i);trPopOpen(+card.dataset.i);return}
+    /* a tap on empty space closes the pop-out */
+    if(TREE_POP!=null&&e.target.closest('.trstage'))trPopClose(false);
   });
   /* capture on window so Esc closes only the tree, not the Path to panel under it */
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&TREE_OPEN!=null){e.stopImmediatePropagation();e.preventDefault();closeTree()}},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&TREE_OPEN!=null){e.stopImmediatePropagation();e.preventDefault();if(TREE_POP!=null)trPopClose(true);else closeTree()}},true);
   return ov;
 }
 /* i is a tech index (goal tree) or 'plan' (every goal in the campaign's plan) */
@@ -3664,6 +3706,8 @@ function openTree(i){
     if(/^https?:/.test(location.protocol)&&location.hash!=='#tree='+hk){location.hash='tree='+hk;TREE_HASH=true}
     if(goals.length)trFit();ov.querySelector('.trx').focus({preventScroll:true});
   }else trApply();
+  /* a re-render (tick, plan change) keeps the pop-out on the same tech, with fresh marks */
+  if(TREE_POP!=null){if(TREE_G.ids.includes(TREE_POP)){treeSelect(TREE_POP);trPopOpen(TREE_POP)}else trPopClose(false)}
 }
 function openPlanTree(){openTree('plan')}
 /* keep the header count and the cards in step with the plan */
@@ -3684,7 +3728,7 @@ function showCard(i){const x=T[i];
   jumpTo(el,'center');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.focus({preventScroll:true}),400)}
 function closeTree(after){
   const ov=$('treeov');if(!ov||TREE_OPEN==null)return;
-  TREE_OPEN=null;TREE_G=null;ov.hidden=true;
+  TREE_OPEN=null;TREE_G=null;ov.hidden=true;trPopClose(false);
   if(PATH_OPEN==null)document.documentElement.classList.remove('pmlock');
   else openPath(PATH_OPEN);
   const ret=TREE_RET;TREE_RET=null;
