@@ -200,6 +200,35 @@ check('empty plan shows how to add goals', () => {
   } finally { W.eval('closeTree()'); }
 });
 
+/* ---------- Stage 2, Task 3: plan on the cards ---------- */
+const showEng = () => W.eval('selectArea("e"); for(let t=0;t<=10;t++)TC["e"+t]=false; renderBands()');
+check('card star adds a goal without ticking the card', () => {
+  W.eval('planKeys().length=0; commit()'); showEng();
+  const t = key('tech_destroyers');
+  const star = () => W.document.querySelector(`#bands .card[data-i="${t}"] [data-plan]`);
+  try {
+    assert(star(), 'star on card');
+    star().click();
+    assert(W.eval(`planHas(${t})`), 'click adds goal');
+    assert(!W.eval(`done.has(${t})`), 'click does not tick');
+    star().dispatchEvent(new (W.document.defaultView.KeyboardEvent)('keydown', { key: 'Enter', bubbles: true }));
+    assert(!W.eval(`done.has(${t})`), 'Enter on star does not tick');
+  } finally { W.eval('planKeys().length=0; commit(); renderBands()'); }
+});
+check('cards show plan tags and On plan only filters', () => {
+  W.eval('planKeys().length=0; planToggle(KEYIDX.tech_cruisers)'); showEng();
+  try {
+    const card = k => W.document.querySelector(`#bands .card[data-i="${key(k)}"]`);
+    assert(card('tech_cruisers').querySelector('.ptag')?.textContent === 'Plan goal', 'goal tag');
+    assert(card('tech_destroyers').querySelector('.ptag')?.textContent === 'On plan', 'step tag');
+    W.document.getElementById('planOnly').click();
+    const shown = [...W.document.querySelectorAll('#bands .card')].map(c => +c.dataset.i);
+    const steps = W.eval('[...planSteps()]');
+    assert(shown.length > 0 && shown.every(i => steps.includes(i)), 'only plan cards');
+    W.document.getElementById('planOnly').click();
+  } finally { W.eval('planKeys().length=0; commit(); renderBands()'); }
+});
+
 /* ---------- Review fixes: URL hash on the real page ----------
    These run against the real index.html (iframe #live, served over http), because the
    #tree= hash is only used on http(s) pages. They drive the UI like a person would. */

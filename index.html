@@ -330,6 +330,10 @@ html.pmlock{overflow:hidden}
 .trtick[aria-pressed=true]{background:var(--ac);border-color:var(--ac)}
 .trgo{flex:0 0 auto;width:28px;height:28px;border:0;background:transparent;color:var(--c-text2,var(--muted));font-size:15px;cursor:pointer;padding:0}
 .trgo:hover,.trtick:hover{color:var(--c-text,var(--fg));border-color:var(--c-text,var(--fg))}
+.card .pstar{position:absolute;right:14px;top:58px;width:36px;height:36px;border:0;padding:0;background:transparent;color:var(--c-text3,var(--faint));font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.card .pstar[aria-pressed=true]{color:var(--c-gold,var(--ac))}
+.card .pstar:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.ptag{color:var(--c-gold,var(--ac));font-weight:600}
 .trentry{margin:0;display:flex;gap:8px;flex-wrap:wrap}
 .planbtn{width:auto;padding:0 14px;gap:6px;font-weight:600;font-size:13px;display:inline-flex;align-items:center}
 .planbtn b{min-width:20px;height:20px;padding:0 5px;display:inline-grid;place-items:center;font-size:11px;background:var(--c-pri,var(--ink));color:var(--c-pri-ink,var(--on-ink))}
@@ -700,6 +704,7 @@ html.fs-on .bandtools{top:calc(var(--hdr) + 8px)}
 .card.wait .ticon{filter:saturate(.25) brightness(.85)}
 .card.ready:not(.on)::before{left:0;top:0;bottom:0;width:3px;border-radius:0;background:var(--ac)}
 .card .tick{width:22px;height:22px;right:12px;top:12px;border:1px solid var(--c-line2);border-radius:2px;background:transparent}
+.card .pstar{right:10px;top:42px;width:26px;height:26px;font-size:15px}
 .card .tick svg{width:13px;height:13px}
 .card.on .tick{background:var(--c-pri);border-color:var(--c-pri);color:var(--c-pri-ink)}
 .card.pressing{box-shadow:inset 0 0 0 2px var(--c-gold)}
@@ -912,6 +917,7 @@ html{scroll-padding-top:calc(var(--hdr) + 84px)}
                         <button class="chip" id="hideDone" aria-pressed="false"><span class="sw"></span>Hide researched</button>
         <button class="chip" id="hideRare" aria-pressed="false"><span class="sw"></span>Hide rare &amp; dangerous</button>
         <button class="chip" id="readyOnly" aria-pressed="false"><span class="sw"></span>In the draw now</button>
+        <button class="chip" id="planOnly" aria-pressed="false"><span class="sw"></span>On plan only</button>
         <button class="chip" id="byOdds" aria-pressed="true"><span class="sw"></span>Most likely first</button>
       </div>
     </div>
@@ -3045,7 +3051,7 @@ const ICO=(()=>{try{
 }catch(e){return ()=>null}})();
 function iconHTML(x){const r=ICO(x);return r?`<img class="ticon${r[1]?' cat':''}" src="${r[0]}" alt="" width="40" height="40" loading="lazy" decoding="async">`:'<span class="ticon none"></span>'}
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const F={hideDone:false,hideRare:false,readyOnly:false,byOdds:true};
+const F={hideDone:false,hideRare:false,readyOnly:false,planOnly:false,byOdds:true};
 const TC={}; /* collapsed tiers: key area+tier -> bool */
 try{Object.assign(TC,JSON.parse(localStorage.getItem('stellaris-tech-tracker-v1-tc')||'{}'))}catch(_){}
 function saveTC(){try{localStorage.setItem('stellaris-tech-tracker-v1-tc',JSON.stringify(TC))}catch(_){}}
@@ -3098,7 +3104,7 @@ function renderTop(){
     h+=`<button class="size${dn?' done':''}${lk?' locked':''}${t===ct&&!lk?' cur':''}" data-t="${t}">${t===0?'T0':'T'+t}${bars}<span class="s">${sub}</span></button>`;
   }
   $('sizes').innerHTML=h;
-  const on=[F.hideDone&&'Hide researched',F.hideRare&&'No rare',F.readyOnly&&'Can research now'].filter(Boolean);
+  const on=[F.hideDone&&'Hide researched',F.hideRare&&'No rare',F.readyOnly&&'Can research now',F.planOnly&&'On plan'].filter(Boolean);
   $('filterV').textContent=on.length?on.join(' · '):'All techs';
   for(const k in F)$(k).setAttribute('aria-pressed',F[k]);
 }
@@ -3110,6 +3116,7 @@ function renderBands(fast){
   const FAST=fast===true&&CARDS_A===a;if(!FAST){refreshVis();rebuildCounts();computeOdds(a);CARDS_A=a;CARDS_G++}const NEWH=new Map();
   const mt=maxTier(a);const CUR_T=currentTier(a);
   const E=emp(), k=optionCount(E);
+  const PS=planSteps(),PG=new Set(planGoals());
   let h='';
   for(let t=0;t<=mt;t++){
     let list=TV.filter(x=>x.a===a&&x.t===t);
@@ -3120,6 +3127,7 @@ function renderBands(fast){
       if(F.hideDone&&done.has(x.i))return false;
       if(F.hideRare&&(x.r||x.d))return false;
       if(F.readyOnly&&st.state!=='pool')return false;
+      if(F.planOnly&&!PS.has(x.i))return false;
       const m=TF[a+t]||'all';
       if(m==='todo'&&done.has(x.i))return false;
       if(m==='done'&&!done.has(x.i))return false;
@@ -3172,7 +3180,8 @@ function renderBands(fast){
         }
         h+=`<div class="card${on?' on':''}${pool?' ready':''}${grey?' wait':''}" role="checkbox" aria-checked="${on}" tabindex="0" data-i="${x.i}" title="${esc(x.u||x.n)}">
           <span class="tick">${TICK}</span>
-          <span class="meta">${svOffered(x)&&!on?'<span class="offer">On offer</span>':''}${x.mod?`<span class="modtag">${MODNAMES[x.mod]}</span>`:''}<span>${esc(x.c)}</span><span>${x.cost.toLocaleString()}</span>${x.r?'<span class="r">Rare</span>':''}${x.d?'<span class="d">Dangerous</span>':''}</span>
+          <button type="button" class="pstar" data-plan="${x.i}" aria-pressed="${PG.has(x.i)}" aria-label="${PG.has(x.i)?'Remove '+esc(x.n)+' from plan':'Add '+esc(x.n)+' to plan'}" title="${PG.has(x.i)?'Remove from plan':'Add to plan'}">${PG.has(x.i)?'★':'☆'}</button>
+          <span class="meta">${PG.has(x.i)?'<span class="ptag">Plan goal</span>':PS.has(x.i)?'<span class="ptag">On plan</span>':''}${svOffered(x)&&!on?'<span class="offer">On offer</span>':''}${x.mod?`<span class="modtag">${MODNAMES[x.mod]}</span>`:''}<span>${esc(x.c)}</span><span>${x.cost.toLocaleString()}</span>${x.r?'<span class="r">Rare</span>':''}${x.d?'<span class="d">Dangerous</span>':''}</span>
           <span class="nmrow">${iconHTML(x)}<span class="nm">${esc(x.n)}</span></span>${odds}
           ${x.u?`<span class="un">${esc(x.u)}</span>`:''}${pre0}${paL}${anyL}${onlyL}${modL}</div>`;
         {const k=h.lastIndexOf('<div class="card'),ch=h.slice(k),o=CARDS.get(x.i);if(o&&o.h===ch){o.g=CARDS_G;h=h.slice(0,k)+`<i data-slot="${x.i}"></i>`}else NEWH.set(x.i,ch)}
@@ -3296,9 +3305,10 @@ $('bands').addEventListener('click',e=>{
   const f=e.target.closest('.tseg button');
   if(f){const sec=f.closest('.band'),top=sec.getBoundingClientRect().top;TF[f.dataset.tk]=f.dataset.m;try{localStorage.setItem(LS+'-tf',JSON.stringify(TF))}catch(_){}
     renderBands();const n=$(sec.id);if(n)window.scrollBy(0,n.getBoundingClientRect().top-top);return}
+  const ps=e.target.closest('.card [data-plan]');if(ps){const i=ps.dataset.plan;planToggle(+i);planChanged();const b=document.querySelector(`#bands .card [data-plan="${i}"]`);if(b)b.focus({preventScroll:true});return}
   const c=e.target.closest('.card');if(c)toggle(+c.dataset.i)});
 try{Object.assign(TF,JSON.parse(localStorage.getItem(LS+'-tf')||'{}'))}catch(_){}
-$('bands').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key===' '||e.key==='Enter')){e.preventDefault();const i=+c.dataset.i;toggle(i);const n=document.querySelector(`.card[data-i="${i}"]`);n&&n.focus()}});
+$('bands').addEventListener('keydown',e=>{if(e.target.closest('[data-plan]'))return;const c=e.target.closest('.card');if(c&&(e.key===' '||e.key==='Enter')){e.preventDefault();const i=+c.dataset.i;toggle(i);const n=document.querySelector(`.card[data-i="${i}"]`);n&&n.focus()}});
 function selectArea(k){if(S.area===k){moveThumb();return}S.area=k;lsSet();renderTop();renderBands();if(!Q_SW&&typeof qHint==='function')qHint(false)}
 let dragJustEnded=false;
 $('seg').addEventListener('click',e=>{if(dragJustEnded){dragJustEnded=false;return}const b=e.target.closest('button');if(!b)return;selectArea(b.dataset.a)});
@@ -3630,8 +3640,8 @@ function openTree(i){
   }else trApply();
 }
 function openPlanTree(){openTree('plan')}
-/* keep the header count (and, later, the cards) in step with the plan */
-function planChanged(){renderTop()}
+/* keep the header count and the cards in step with the plan */
+function planChanged(){renderTop();renderBands()}
 /* tapping a tech highlights it and everything it needs inside the shown tree */
 function treeSelect(i){
   const ov=$('treeov'),up=new Set([i]),q=[i];
@@ -3728,7 +3738,7 @@ function closePath(){const ov=$('pathov');if(ov)ov.hidden=true;document.document
 /* long-press / right-click / Shift+Enter */
 let LP=null,LP_FIRED=false;
 const bandsEl=$('bands');
-bandsEl.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||(e.pointerType==='mouse'&&e.button!==0))return;LP_FIRED=false;clearTimeout(LP&&LP.t);
+bandsEl.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||e.target.closest('[data-plan]')||(e.pointerType==='mouse'&&e.button!==0))return;LP_FIRED=false;clearTimeout(LP&&LP.t);
   c.classList.add('pressing');LP={c,x:e.clientX,y:e.clientY,t:setTimeout(()=>{LP_FIRED=true;c.classList.remove('pressing');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}openPath(+c.dataset.i)},500)}});
 const lpCancel=()=>{if(LP){clearTimeout(LP.t);LP.c.classList.remove('pressing');LP=null}};
 bandsEl.addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10)lpCancel()});
