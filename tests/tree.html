@@ -263,6 +263,20 @@ async function liveOpenTree() {
   d.querySelector('#pathov [data-tree]').click(); await sleep(200);
   return +card.dataset.i;
 }
+// runs before the Open card check: that one leaves jumpTo() re-centring frames queued in the hidden frame
+check('starring or ticking a card keeps it where it is on screen (live page)', async () => {
+  const w = L(), d = w.document;
+  const cards = [...d.querySelectorAll('#bands .card')], i = cards[Math.floor(cards.length * 0.6)].dataset.i;
+  const card = () => d.querySelector(`#bands .card[data-i="${i}"]`);
+  card().scrollIntoView({ block: 'center' }); await sleep(500);
+  const top = () => Math.round(card().getBoundingClientRect().top), moves = [];
+  for (const [what, act] of [['star', () => card().querySelector('[data-plan]').click()], ['unstar', () => card().querySelector('[data-plan]').click()], ['tick', () => card().click()], ['untick', () => card().click()]]) {
+    const t0 = top(); act(); await sleep(400); const t1 = top();
+    if (Math.abs(t1 - t0) > 2) moves.push(`${what} ${t0}→${t1}`);
+  }
+  assert(!moves.length, moves.join(', '));
+});
+
 check('Open card from the tree scrolls the card into view (live page)', async () => {
   const w = L(), d = w.document, i = await liveOpenTree();
   assert(w.location.hash.startsWith('#tree='), 'hash set');
@@ -281,19 +295,6 @@ check('Back closes the tree and Forward reopens it (live page)', async () => {
   d.querySelector('#treeov .trx').click(); await sleep(400);
   assert(!w.location.hash.startsWith('#tree='), 'hash cleared after closing');
   const p = d.querySelector('#pathov'); if (p && !p.hidden) p.querySelector('.pmx').click();
-});
-
-check('starring or ticking a card keeps it where it is on screen (live page)', async () => {
-  const w = L(), d = w.document;
-  const cards = [...d.querySelectorAll('#bands .card')], i = cards[Math.floor(cards.length * 0.6)].dataset.i;
-  const card = () => d.querySelector(`#bands .card[data-i="${i}"]`);
-  card().scrollIntoView({ block: 'center' }); await sleep(500);
-  const top = () => Math.round(card().getBoundingClientRect().top), moves = [];
-  for (const [what, act] of [['star', () => card().querySelector('[data-plan]').click()], ['unstar', () => card().querySelector('[data-plan]').click()], ['tick', () => card().click()], ['untick', () => card().click()]]) {
-    const t0 = top(); act(); await sleep(400); const t1 = top();
-    if (Math.abs(t1 - t0) > 2) moves.push(`${what} ${t0}→${t1}`);
-  }
-  assert(!moves.length, moves.join(', '));
 });
 
 /* ---------- runner ---------- */

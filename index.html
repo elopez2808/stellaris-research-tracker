@@ -3199,7 +3199,12 @@ function renderBands(fast){
     h+='</section>';
   }
   if(q&&!h)h=`<section class="panel band" data-a="${a}"><div class="bandtools">${asegHTML(a,0,q)}</div><div class="empty">No ${AREAS[a]} techs match “${esc(q)}”${F.hideDone||F.hideRare||F.readyOnly?' with the current filters':''}. ${F.hideDone||F.hideRare||F.readyOnly?'Turn off Hide researched, Hide rare or In the draw now, or try':'Try'} a shorter word, part of a name (“laser”, “armor”), or what it unlocks (“habitat”). Other areas are listed above if they have matches.</div></section>`;
-  const B=$('bands');B.innerHTML=h;
+  const B=$('bands');
+  /* .band is content-visibility:auto: new bands would forget how tall the off-screen
+     ones were and the page would shift. Carry each band's height over as its estimate. */
+  const BH=new Map();B.querySelectorAll('.band[id]').forEach(el=>BH.set(el.id+(el.classList.contains('collapsed')?'c':''),el.getBoundingClientRect().height));
+  B.innerHTML=h;
+  if(BH.size)B.querySelectorAll('.band[id]').forEach(el=>{const v=BH.get(el.id+(el.classList.contains('collapsed')?'c':''));if(v)el.style.containIntrinsicSize=`auto ${Math.round(v)}px`});
   B.querySelectorAll('i[data-slot]').forEach(el=>{const o=CARDS.get(+el.dataset.slot);o.el.classList.remove('pressing');el.replaceWith(o.el)});
   B.querySelectorAll('.card').forEach(el=>{const i=+el.dataset.i,ch=NEWH.get(i);if(ch!=null)CARDS.set(i,{h:ch,el,g:CARDS_G})});
   if(typeof renderSaveNote==='function')renderSaveNote();
@@ -3302,8 +3307,7 @@ function renderAll(){renderCamps();renderTop();renderBands();renderEmpire()}
 
 /* ---------- events ---------- */
 function toggle(i){done.has(i)?done.delete(i):done.add(i);commit();renderTop();keepCard(i,renderBands)}
-/* Bands use content-visibility:auto, so a re-render forgets the measured height of
-   off-screen bands and the page shifts. Hold the card the user acted on in place. */
+/* Hold the card the user acted on at the same spot on screen through a re-render. */
 function keepCard(i,fn){const q=()=>document.querySelector(`#bands .card[data-i="${i}"]`),c=q(),t=c&&c.getBoundingClientRect().top,y=window.scrollY;fn();const n=q();
   if(c&&n&&t>-c.offsetHeight&&t<innerHeight)window.scrollBy(0,n.getBoundingClientRect().top-t);else window.scrollTo(0,y)}
 $('bands').addEventListener('click',e=>{
