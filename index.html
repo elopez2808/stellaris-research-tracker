@@ -3473,6 +3473,18 @@ function stepState(i,O,E){
   if(st.state==='tier')return {k:'tier',txt:`Waiting for ${AREAS[x.a]} Tier ${x.t} to open`};
   return {k:'prereq',txt:'Needs earlier steps first'};
 }
+/* what a tech still needs before it can show up: rows for the tree's requirements pop-out */
+function treeReqs(i){const x=T[i],E=emp(),O=allOdds(),rows=[];rebuildCounts();
+  for(const j of x.p)rows.push({kind:'tech',ok:done.has(j),txt:T[j].n});
+  for(const g of [...(x.any.length?[x.any]:[]),...(x.pa||[])])if(g.length)rows.push({kind:'any',ok:g.some(j=>done.has(j)),txt:'One of: '+g.map(j=>T[j].n).join(' or ')});
+  if(x.pmiss&&x.pmiss.length)rows.push({kind:'mod',ok:false,txt:"Needs a tech from a mod that isn't loaded"});
+  if(x.t>=2){const have=tierCount(x.a,x.t-1),need=req(x.t),n=need-have;
+    rows.push(n<=0?{kind:'tier',ok:true,txt:`Tier ${x.t} is open`}:{kind:'tier',ok:false,txt:`Tier ${x.t} opens after ${n} more ${AREAS[x.a]} Tier ${x.t-1} tech${n>1?'s':''} (${have}/${need})`})}
+  if(x.pot.length)for(const c of x.pot)rows.push({kind:'cond',ok:!!ev(c,E),txt:say(c)});
+  else rows.push({kind:'cond',ok:true,txt:'No empire conditions'});
+  const st=stepState(i,O,E);
+  const how=st.k==='prereq'||st.k==='tier'?(x.w>0?'Random draw once the above are done':'Not a random draw · comes from events, special projects or other unlocks'):st.txt;
+  return {rows,how}}
 /* ---------- plan: pinned goals per campaign ---------- */
 /* Stored as tech keys on the campaign, so backup codes and campaign files carry it. Keys that
    don't resolve (a mod that isn't loaded) are kept but not shown. */

@@ -250,6 +250,34 @@ check('Clear finished keeps researched goals that are hidden by a mod switch', (
   } finally { W.eval(`done.delete(${g}); emp().mods.g=true; refreshVis(); planKeys().length=0; commit()`); }
 });
 
+/* ---------- Tree requirements, Task 1: checklist data ---------- */
+check('treeReqs lists earlier techs and the tier gate', () => {
+  const r = W.eval('treeReqs(KEYIDX.tech_cruisers)');
+  assert(r.rows.some(x => x.kind === 'tech' && x.txt === W.eval('T[KEYIDX.tech_destroyers].n')), 'needs Destroyers');
+  const t = W.eval('T[KEYIDX.tech_cruisers].t');
+  const tier = r.rows.find(x => x.kind === 'tier');
+  assert(t >= 2 ? !!tier : !tier, 'tier row only for tier 2+');
+  if (tier && !tier.ok) assert(/^Tier \d+ opens after \d+ more \w+ Tier \d+ techs? \(\d+\/\d+\)$/.test(tier.txt), tier.txt);
+});
+check('treeReqs ticks met rows and says when there are no conditions', () => {
+  const c = W.eval('KEYIDX.tech_cruisers'), d = W.eval('KEYIDX.tech_destroyers');
+  W.eval(`done.add(${d}); refreshVis()`);
+  try { assert(W.eval(`treeReqs(${c})`).rows.find(x => x.kind === 'tech').ok, 'Destroyers ticked'); }
+  finally { W.eval(`done.delete(${d}); refreshVis()`); }
+  const plain = W.eval('T.findIndex(x=>!x.pot.length&&x.t>=2)');
+  assert(W.eval(`treeReqs(${plain})`).rows.some(x => x.kind === 'cond' && x.ok && x.txt === 'No empire conditions'), 'no conditions');
+});
+check('treeReqs covers either/or groups, missing mod techs and event-only techs', () => {
+  const a = W.eval('T.findIndex(x=>x.any.length||(x.pa||[]).length)');
+  assert(/^One of: .+ or .+/.test(W.eval(`treeReqs(${a})`).rows.find(x => x.kind === 'any').txt), 'either/or row');
+  const k = W.eval('T.findIndex(x=>x.t>=2)');
+  W.eval(`T[${k}].pmiss=['tech_not_loaded']`);
+  try { assert(W.eval(`treeReqs(${k})`).rows.some(x => x.kind === 'mod' && !x.ok && x.txt === "Needs a tech from a mod that isn't loaded"), 'mod row'); }
+  finally { W.eval(`T[${k}].pmiss=[]`); }
+  const ev0 = W.eval('T.findIndex(x=>x.w===0&&!done.has(x.i)&&available(x,emp()))');
+  assert(/^Not a random draw/.test(W.eval(`treeReqs(${ev0})`).how), 'event-only');
+});
+
 /* ---------- Review fixes: URL hash on the real page ----------
    These run against the real index.html (iframe #live, served over http), because the
    #tree= hash is only used on http(s) pages. They drive the UI like a person would. */
