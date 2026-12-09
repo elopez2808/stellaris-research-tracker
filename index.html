@@ -330,7 +330,20 @@ html.pmlock{overflow:hidden}
 .trtick[aria-pressed=true]{background:var(--ac);border-color:var(--ac)}
 .trgo{flex:0 0 auto;width:28px;height:28px;border:0;background:transparent;color:var(--c-text2,var(--muted));font-size:15px;cursor:pointer;padding:0}
 .trgo:hover,.trtick:hover{color:var(--c-text,var(--fg));border-color:var(--c-text,var(--fg))}
-.trentry{margin:0}
+.trentry{margin:0;display:flex;gap:8px;flex-wrap:wrap}
+.planbtn{width:auto;padding:0 14px;gap:6px;font-weight:600;font-size:13px;display:inline-flex;align-items:center}
+.planbtn b{min-width:20px;height:20px;padding:0 5px;display:inline-grid;place-items:center;font-size:11px;background:var(--c-pri,var(--ink));color:var(--c-pri-ink,var(--on-ink))}
+.trplan{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px;border-bottom:1px solid var(--c-line,var(--line))}
+.trplan ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px}
+.trplan li{display:flex;align-items:center;gap:4px;font-size:13px}
+.trplan li span{margin-right:4px;font-weight:600}
+.trplan li.done span{opacity:.55;text-decoration:line-through}
+.trplan .hbtn{min-width:32px;height:32px;padding:0 8px}
+.trplan .hbtn[disabled]{opacity:.35;cursor:default}
+.trempty{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--c-text2,var(--muted));font-size:15px}
+.trempty[hidden]{display:none}
+.trplanb{flex:0 0 auto;width:26px;height:28px;border:0;background:transparent;color:var(--c-text3,var(--faint));font-size:15px;cursor:pointer;padding:0}
+.trplanb[aria-pressed=true]{color:var(--c-gold,var(--ac))}
 .trlegend{margin:0;padding:8px 14px;font-size:12px;color:var(--c-text2,var(--muted));border-top:1px solid var(--c-line,var(--line))}
 @media (max-width:699px){.trbox{margin:0}.trhead{padding:10px}.trzoom button{min-width:36px}.trlegend{display:none}}
 .pmsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -828,6 +841,7 @@ html{scroll-padding-top:calc(var(--hdr) + 84px)}
     <div class="qhint" id="qhint" role="status" aria-live="polite" hidden></div></div>
   <div class="right">
     <button class="hbtn" id="sideBtn" aria-controls="side" aria-expanded="false">Empire</button>
+    <button class="round raised planbtn" id="planBtn" aria-label="Your plan" title="Your plan" hidden>Plan <b id="planN">0</b></button>
     <button class="round raised" id="helpBtn" aria-label="How to use" title="How to use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 1 1 4.2 2.7c-.9.4-1.4 1.1-1.4 2.1v.4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>
     <button class="round raised" id="addOpen" aria-label="New campaign" title="New campaign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="round raised" id="menuBtn" aria-label="Campaign options" aria-expanded="false" title="Campaign options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg></button>
@@ -3056,6 +3070,7 @@ function renderCamps(){
 }
 function renderTop(){
   const a=S.area;refreshVis();rebuildCounts();
+  {const n=planGoals().length,b=$('planBtn');if(b){b.hidden=!n;$('planN').textContent=n}}
   $('areaTitle').textContent=AREAS[a];$('areaV').textContent=AREAS[a];{const hp=$('hero');if(hp)hp.dataset.a=a}
   const all=TV.filter(x=>x.a===a);
   $('bigCount').textContent=all.filter(x=>done.has(x.i)).length;
@@ -3389,6 +3404,7 @@ try{if(localStorage.getItem(LS+'-howto')==='closed')$('howto').open=false}catch(
 $('howto').addEventListener('toggle',()=>{try{localStorage.setItem(LS+'-howto',$('howto').open?'open':'closed')}catch(_){}});
 $('helpBtn').addEventListener('click',()=>{$('howto').open=true;$('howto').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 const b64e=s=>btoa(unescape(encodeURIComponent(s))), b64d=s=>decodeURIComponent(escape(atob(s)));
+$('planBtn').addEventListener('click',openPlanTree);
 $('bkCopy').addEventListener('click',()=>{
   commit();const code='STR1:'+b64e(JSON.stringify(S));
   const done_=()=>{$('bkMsg').textContent='Backup code copied'};
@@ -3449,24 +3465,25 @@ function planSteps(){const s=new Set();for(const g of planGoals()){s.add(g);for(
 /* Techs and links for the tree to `target`: the chain stepsTo() finds, every option of its
    either/or groups, and the researched techs one step back. Built from live data each time,
    so imported mods and mod switches are always reflected. Hidden techs are never included. */
-function treeGraph(target){
-  const V=i=>vis(T[i]),ids=new Set([target]);
-  let groups=[];
-  if(done.has(target)){for(const p of T[target].p)if(V(p))ids.add(p)}
-  else{
-    const s=stepsTo(target);groups=s.groups;
+function treeGraph(targets){
+  const V=i=>vis(T[i]),TG=Array.isArray(targets)?targets:[targets],ids=new Set(TG);
+  const groups=[];
+  for(const target of TG){
+    if(done.has(target)){for(const p of T[target].p)if(V(p))ids.add(p);continue}
+    const s=stepsTo(target);groups.push(...s.groups);
     for(const j of s.list)if(V(j))ids.add(j);
-    for(const g of groups)for(const o of g.opts)if(V(o))ids.add(o);
-    for(const j of [...ids]){if(done.has(j))continue;const y=T[j];
-      for(const p of [...y.p,...(y.pa||[]).flat(),...y.any])if(done.has(p)&&V(p))ids.add(p)}
+    for(const g of s.groups)for(const o of g.opts)if(V(o))ids.add(o);
   }
+  /* researched techs one step back from each unresearched tech, so the player sees what they build on */
+  for(const j of [...ids]){if(done.has(j))continue;const y=T[j];
+    for(const p of [...y.p,...(y.pa||[]).flat(),...y.any])if(done.has(p)&&V(p))ids.add(p)}
   const edges=[],seen=new Set();
   const add=(from,to,or,picked)=>{const k=from+'>'+to;if(!ids.has(from)||seen.has(k))return;seen.add(k);edges.push({from,to,or,picked})};
   for(const to of ids){const y=T[to];
     for(const p of y.p)add(p,to,false,true);
     for(const g of [...(y.pa||[]),...(y.any.length?[y.any]:[])]){
-      const gp=groups.find(q=>q.for===to&&q.opts===g);
-      for(const o of g)add(o,to,true,done.has(o)||(gp?gp.pick===o:false))}
+      const picks=groups.filter(q=>q.for===to&&q.opts===g).map(q=>q.pick);
+      for(const o of g)add(o,to,true,done.has(o)||picks.includes(o))}
   }
   return {ids:[...ids],edges};
 }
@@ -3496,7 +3513,7 @@ function treeLayout(ids,edges){
   return {col,row,cols,rows:C.reduce((m,L)=>Math.max(m,L.length),0)};
 }
 /* ---------- goal tree: overlay ---------- */
-let TREE_OPEN=null,TREE_G=null,TREE_L=null,TREE_HASH=false,TREE_RET=null;
+let TREE_OPEN=null,TREE_FOCUS=null,TREE_G=null,TREE_L=null,TREE_HASH=false,TREE_RET=null;
 const TRW=208,TRH=68,TRGX=64,TRGY=14,TRPAD=24;
 const trX=j=>TRPAD+TREE_L.col.get(j)*(TRW+TRGX);
 const trY=j=>TRPAD+TREE_L.row.get(j)*(TRH+TRGY)+TREE_L.off.get(TREE_L.col.get(j));
@@ -3508,7 +3525,7 @@ function trZoomAt(z,cx,cy){const v=TREE_VIEW;z=trClamp(z);v.x=cx-(cx-v.x)*z/v.z;
 function trStage(){const r=$('treeov').querySelector('.trstage').getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,t:r.top}}
 /* fit the whole tree; on narrow screens fit the last two columns so the goal is in view */
 function trFit(){
-  const s=trStage(),v=TREE_VIEW,i=TREE_OPEN,W_=TREE_L.w,H_=TREE_L.h,two=2*(TRW+TRGX)-TRGX+2*TRPAD;
+  const s=trStage(),v=TREE_VIEW,i=TREE_FOCUS,W_=TREE_L.w,H_=TREE_L.h,two=2*(TRW+TRGX)-TRGX+2*TRPAD;
   if(s.w<700&&TREE_L.cols>2){v.z=trClamp(s.w/two);v.x=s.w-(W_-TRPAD+16)*v.z}
   else{v.z=trClamp(Math.min(s.w/W_,s.h/H_,1));v.x=Math.max((s.w-W_*v.z)/2,Math.min(0,s.w-W_*v.z))}
   v.y=H_*v.z<=s.h?(s.h-H_*v.z)/2:s.h/2-(trY(i)+TRH/2)*v.z;trApply()}
@@ -3549,23 +3566,30 @@ function trWire(ov){
 function treeEl(){
   let ov=$('treeov');if(ov)return ov;
   ov=document.createElement('div');ov.id='treeov';ov.className='trov';ov.hidden=true;
-  ov.innerHTML=`<div class="trbox" role="dialog" aria-modal="true" aria-labelledby="trtitle"><div class="trhead"><div><p class="eyebrow" id="treye"></p><h2 id="trtitle"></h2></div><div class="trzoom" role="group" aria-label="Zoom"><button type="button" class="hbtn" data-zoom="out" aria-label="Zoom out">−</button><button type="button" class="hbtn" data-zoom="fit">Fit</button><button type="button" class="hbtn" data-zoom="in" aria-label="Zoom in">+</button></div><button type="button" class="pmx trx" aria-label="Close tree">✕</button></div><div class="trstage"><div class="trworld"></div></div><p class="trlegend">Solid line: needed. Dashed: one of several options; faint dashes are the options not on your shortest route. Tap a tech to highlight what it needs.</p></div>`;
+  ov.innerHTML=`<div class="trbox" role="dialog" aria-modal="true" aria-labelledby="trtitle"><div class="trhead"><div><p class="eyebrow" id="treye"></p><h2 id="trtitle"></h2></div><div class="trzoom" role="group" aria-label="Zoom"><button type="button" class="hbtn" data-zoom="out" aria-label="Zoom out">−</button><button type="button" class="hbtn" data-zoom="fit">Fit</button><button type="button" class="hbtn" data-zoom="in" aria-label="Zoom in">+</button></div><button type="button" class="pmx trx" aria-label="Close tree">✕</button></div><div class="trplan" hidden></div><div class="trstage"><p class="trempty" hidden>No goals yet. Tap ☆ on any card, or use Add to plan in its Path to panel.</p><div class="trworld"></div></div><p class="trlegend">Solid line: needed. Dashed: one of several options; faint dashes are the options not on your shortest route. Tap a tech to highlight what it needs.</p></div>`;
   document.body.appendChild(ov);trWire(ov);
   ov.addEventListener('click',e=>{
     if(e.target.closest('.trx')){closeTree();return}
     const z=e.target.closest('[data-zoom]');if(z){const s=trStage(),k=z.dataset.zoom;if(k==='fit')trFit();else trZoomAt(TREE_VIEW.z*(k==='in'?1.25:1/1.25),s.w/2,s.h/2);return}
     const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-mark="${m.dataset.mark}"]`);if(b)b.focus({preventScroll:true});return}
     const c=e.target.closest('[data-card]');if(c){const j=+c.dataset.card;if(PATH_OPEN!=null)closePath();closeTree(()=>showCard(j));return}
+    const pl=e.target.closest('[data-plan]');if(pl){planToggle(+pl.dataset.plan);planChanged();openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-plan="${pl.dataset.plan}"]`);if(b)b.focus({preventScroll:true});return}
+    const pm=e.target.closest('[data-pmove]');if(pm){const [j,d]=pm.dataset.pmove.split(':').map(Number);planMove(j,d);planChanged();openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-pmove="${pm.dataset.pmove}"]`);if(b)b.focus({preventScroll:true});return}
+    const pd=e.target.closest('[data-pdel]');if(pd){planToggle(+pd.dataset.pdel);planChanged();openTree(TREE_OPEN);return}
+    if(e.target.closest('[data-pclear]')){planClearDone();planChanged();openTree(TREE_OPEN);return}
     const card=e.target.closest('.trcard');if(card)treeSelect(+card.dataset.i);
   });
   /* capture on window so Esc closes only the tree, not the Path to panel under it */
   addEventListener('keydown',e=>{if(e.key==='Escape'&&TREE_OPEN!=null){e.stopImmediatePropagation();e.preventDefault();closeTree()}},true);
   return ov;
 }
+/* i is a tech index (goal tree) or 'plan' (every goal in the campaign's plan) */
 function openTree(i){
-  const ov=treeEl(),first=TREE_OPEN==null;
-  TREE_OPEN=i;const x=T[i],E=emp(),O=allOdds();
-  TREE_G=treeGraph(i);TREE_L=treeLayout(TREE_G.ids,TREE_G.edges);
+  const ov=treeEl(),first=TREE_OPEN==null,plan=i==='plan';
+  TREE_OPEN=i;const E=emp(),O=allOdds();
+  const goals=plan?planGoals():[i],num=new Map(goals.map((g,n)=>[g,n+1]));
+  TREE_FOCUS=goals.length?goals[goals.length-1]:null;
+  TREE_G=treeGraph(goals);TREE_L=treeLayout(TREE_G.ids,TREE_G.edges);
   /* centre each column against the tallest one */
   const size=new Map();for(const j of TREE_G.ids){const c=TREE_L.col.get(j);size.set(c,(size.get(c)||0)+1)}
   TREE_L.off=new Map([...size].map(([c,n])=>[c,(TREE_L.rows-n)*(TRH+TRGY)/2]));
@@ -3582,19 +3606,32 @@ function openTree(i){
     const y=T[j],s=stepState(j,O,E),dn=done.has(j),nm=esc(y.n);
     const st=s.k==='pool'?`${pct((O[j]||{}).p||0)} in your next pick`:s.txt;
     const line=(y.pmiss&&y.pmiss.length)?`<span class="trst miss">Needs a tech from a mod that isn't loaded</span>`:`<span class="trst"><span class="pmtag">${tag(j)}</span> ${esc(st)}</span>`;
-    cards+=`<div class="trcard pm-${s.k}${dn?' done':''}${j===i?' tgt':''}" data-i="${j}" data-a="${y.a}" tabindex="0" style="left:${trX(j)}px;top:${trY(j)}px" title="${esc(y.n+' · '+tag(j)+' · '+s.txt)}"><button type="button" class="trtick" data-mark="${j}" aria-pressed="${dn}" aria-label="Mark ${nm} researched" title="Mark researched"></button>${iconHTML(y)}<div class="trtx"><b class="trn">${j===i?'★ ':''}${nm}</b>${line}</div><button type="button" class="trgo" data-card="${j}" aria-label="Open ${nm} card" title="Open card">↗</button></div>`;
+    const g=num.get(j),ph=planHas(j);
+    cards+=`<div class="trcard pm-${s.k}${dn?' done':''}${g?' tgt':''}" data-i="${j}" data-a="${y.a}" tabindex="0" style="left:${trX(j)}px;top:${trY(j)}px" title="${esc(y.n+' · '+tag(j)+' · '+s.txt)}"><button type="button" class="trtick" data-mark="${j}" aria-pressed="${dn}" aria-label="Mark ${nm} researched" title="Mark researched"></button>${iconHTML(y)}<div class="trtx"><b class="trn">${g?(plan?'★'+g+' ':'★ '):''}${nm}</b>${line}</div><button type="button" class="trplanb" data-plan="${j}" aria-pressed="${ph}" aria-label="${ph?'Remove '+nm+' from plan':'Add '+nm+' to plan'}" title="${ph?'Remove from plan':'Add to plan'}">${ph?'★':'☆'}</button><button type="button" class="trgo" data-card="${j}" aria-label="Open ${nm} card" title="Open card">↗</button></div>`;
   }
   const world=ov.querySelector('.trworld');
   world.style.width=w+'px';world.style.height=h+'px';
   world.innerHTML=`<svg class="trlines" width="${w}" height="${h}" aria-hidden="true">${paths}</svg>${cards}`;
-  $('treye').textContent=`Goal tree · ${AREAS[x.a]} Tier ${x.t}${x.mod?' · '+(MODNAMES[x.mod]||x.mod):''}`;
-  $('trtitle').textContent='Tree to '+x.n;
+  const bar=ov.querySelector('.trplan');bar.hidden=!plan;ov.querySelector('.trempty').hidden=!(plan&&!goals.length);
+  if(plan){
+    const n=goals.length;
+    $('treye').textContent=`Plan · ${n} goal${n===1?'':'s'}`;$('trtitle').textContent='Your plan';
+    bar.innerHTML=n?`<ol>${goals.map((g,k)=>{const nm=esc(T[g].n);return `<li${done.has(g)?' class="done"':''}><span>★${k+1} ${nm}</span><button type="button" class="hbtn" data-pmove="${g}:-1" aria-label="Move ${nm} up"${k?'':' disabled'}>↑</button><button type="button" class="hbtn" data-pmove="${g}:1" aria-label="Move ${nm} down"${k<n-1?'':' disabled'}>↓</button><button type="button" class="hbtn" data-pdel="${g}" aria-label="Remove ${nm} from plan">✕</button></li>`}).join('')}</ol><button type="button" class="hbtn" data-pclear${goals.some(g=>done.has(g))?'':' disabled'}>Clear finished</button>`:'';
+  }else{
+    const x=T[i];
+    $('treye').textContent=`Goal tree · ${AREAS[x.a]} Tier ${x.t}${x.mod?' · '+(MODNAMES[x.mod]||x.mod):''}`;
+    $('trtitle').textContent='Tree to '+x.n;
+  }
   if(first){
     TREE_RET=document.activeElement;ov.hidden=false;document.documentElement.classList.add('pmlock');
-    if(/^https?:/.test(location.protocol)&&location.hash!=='#tree='+x.k){location.hash='tree='+x.k;TREE_HASH=true}
-    trFit();ov.querySelector('.trx').focus({preventScroll:true});
+    const hk=plan?'plan':T[i].k;
+    if(/^https?:/.test(location.protocol)&&location.hash!=='#tree='+hk){location.hash='tree='+hk;TREE_HASH=true}
+    if(goals.length)trFit();ov.querySelector('.trx').focus({preventScroll:true});
   }else trApply();
 }
+function openPlanTree(){openTree('plan')}
+/* keep the header count (and, later, the cards) in step with the plan */
+function planChanged(){renderTop()}
 /* tapping a tech highlights it and everything it needs inside the shown tree */
 function treeSelect(i){
   const ov=$('treeov'),up=new Set([i]),q=[i];
@@ -3624,7 +3661,7 @@ function closeTree(after){
 }
 /* the URL hash follows the tree: Back closes it, Forward or a #tree= link opens it */
 function treeFromHash(){const h=location.hash;
-  if(h.startsWith('#tree=')){if(TREE_OPEN==null){const j=KEYIDX[decodeURIComponent(h.slice(6))];if(j!=null&&vis(T[j])){TREE_HASH=true;openTree(j)}}}
+  if(h.startsWith('#tree=')){if(TREE_OPEN==null){const k=decodeURIComponent(h.slice(6));if(k==='plan'){TREE_HASH=true;openPlanTree();return}const j=KEYIDX[k];if(j!=null&&vis(T[j])){TREE_HASH=true;openTree(j)}}}
   else if(TREE_OPEN!=null){TREE_HASH=false;closeTree()}}
 addEventListener('hashchange',treeFromHash);
 /* a page loaded with #tree= has no earlier entry to go back to, so closing replaces the hash instead */
@@ -3653,7 +3690,7 @@ function openPath(i){
   let h=`<div class="pmhead">${iconHTML(x)}<div><p class="eyebrow">Path to · ${AREAS[x.a]} Tier ${x.t}${x.mod?' · '+MODNAMES[x.mod]:''}</p><h2>${esc(x.n)}</h2></div><button class="pmx" aria-label="Close">✕</button></div>`;
   const ts=stepState(i,O,E);
   h+=`<p class="pmnow pm-${ts.k}">${esc(ts.txt)}</p>`;
-  h+=`<p class="trentry"><button type="button" class="hbtn trbtn" data-tree="${i}">Show as tree</button></p>`;
+  h+=`<p class="trentry"><button type="button" class="hbtn trbtn" data-tree="${i}">Show as tree</button> <button type="button" class="hbtn" data-plan="${i}" aria-pressed="${planHas(i)}">${planHas(i)?'Remove from plan':'Add to plan'}</button></p>`;
   if(done.has(i)){h+=`<p class="ethnote">You've already researched this.</p>`}
   else{
     h+=`<section><h3>Steps left <span>${list.length}</span></h3><ol class="pmsteps">`;
@@ -3677,6 +3714,7 @@ function openPath(i){
     ov.addEventListener('click',e=>{
       if(e.target===ov||e.target.closest('.pmx')){closePath();return}
       const tb=e.target.closest('[data-tree]');if(tb){openTree(+tb.dataset.tree);return}
+      const pb=e.target.closest('[data-plan]');if(pb){planToggle(+pb.dataset.plan);planChanged();openPath(PATH_OPEN);const b=ov.querySelector(`[data-plan="${pb.dataset.plan}"]`);if(b)b.focus({preventScroll:true});return}
       const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openPath(PATH_OPEN);return}
       const p=e.target.closest('[data-path]');if(p){openPath(+p.dataset.path);ov.querySelector('.pmbox').scrollTop=0}
     });

@@ -162,6 +162,44 @@ check('goal from a switched-off mod is hidden but kept', () => {
   } finally { W.eval('emp().mods.g=true; refreshVis(); planKeys().length=0; commit()'); }
 });
 
+/* ---------- Stage 2, Task 2: plan tree and buttons ---------- */
+check('plan tree draws shared prerequisites once', () => {
+  W.eval('planKeys().length=0; planToggle(KEYIDX.tech_titans); planToggle(KEYIDX.tech_juggernaut)');
+  W.eval('openPlanTree()');
+  try {
+    const ids = [...W.document.querySelectorAll('#treeov .trcard')].map(c => +c.dataset.i);
+    assert(new Set(ids).size === ids.length, 'no duplicate cards');
+    assert(ids.includes(key('tech_battleships')), 'shared prerequisite drawn');
+    assert(W.document.getElementById('trtitle').textContent === 'Your plan', 'title');
+    assert(W.document.querySelectorAll('#treeov .trplan [data-pdel]').length === 2, 'goal list');
+  } finally { W.eval('closeTree(); planKeys().length=0; commit()'); }
+});
+check('finished goal stays until Clear finished', () => {
+  W.eval('planKeys().length=0'); const t = key('tech_lasers_3'); W.eval(`planToggle(${t}); openPlanTree()`);
+  try {
+    W.document.querySelector(`#treeov .trcard[data-i="${t}"] [data-mark]`).click();
+    assert(W.eval(`planHas(${t})`) && W.document.querySelector(`#treeov .trcard[data-i="${t}"]`).classList.contains('done'), 'kept and done');
+    W.document.querySelector('#treeov [data-pclear]').click();
+    assert(!W.eval(`planHas(${t})`), 'cleared');
+  } finally { W.eval('closeTree(); planKeys().length=0; commit()'); }
+});
+check('Path to panel toggles the plan', () => {
+  W.eval('planKeys().length=0; commit(); renderTop()'); const t = key('tech_titans'); W.eval(`openPath(${t})`);
+  try {
+    const b = () => W.document.querySelector(`#pathov [data-plan="${t}"]`);
+    assert(b() && b().textContent === 'Add to plan', 'add button'); b().click();
+    assert(W.eval(`planHas(${t})`) && b().textContent === 'Remove from plan', 'added');
+    assert(!W.document.getElementById('planBtn').hidden && W.document.getElementById('planN').textContent === '1', 'header count');
+  } finally { W.eval('closePath(); planKeys().length=0; commit(); renderTop()'); }
+});
+check('empty plan shows how to add goals', () => {
+  W.eval('planKeys().length=0; openPlanTree()');
+  try {
+    assert(W.document.querySelector('#treeov .trstage').textContent.includes('No goals yet.'), 'empty text');
+    assert(W.document.querySelectorAll('#treeov .trcard').length === 0, 'no cards');
+  } finally { W.eval('closeTree()'); }
+});
+
 /* ---------- Review fixes: URL hash on the real page ----------
    These run against the real index.html (iframe #live, served over http), because the
    #tree= hash is only used on http(s) pages. They drive the UI like a person would. */
