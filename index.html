@@ -3581,8 +3581,10 @@ function trPopOpen(i){const p=$('trpop');if(!p)return;TREE_POP=i;const x=T[i],r=
     `<button type="button" class="hbtn" data-plan="${i}" aria-pressed="${ph}">${ph?'Remove from plan':'Add to plan'}</button>`+
     `<button type="button" class="hbtn" data-card="${i}">Open card</button></div>`;
   p.hidden=false;p.dataset.side='';trPopPlace()}
-function trPopClose(refocus){const p=$('trpop'),i=TREE_POP;TREE_POP=null;if(p)p.hidden=true;
+function trPopClose(refocus){const p=$('trpop'),i=TREE_POP;TREE_POP=null;if(p){p.hidden=true;p.innerHTML=''}
   if(refocus&&i!=null){const c=$('treeov').querySelector(`.trcard[data-i="${i}"]`);if(c)c.focus({preventScroll:true})}}
+/* after a re-render, put focus back on the same button, or on Close if it has gone (e.g. its goal left the plan) */
+function trRefocus(sel){const ov=$('treeov'),b=ov.querySelector(sel);(b&&!b.closest('[hidden]')?b:ov.querySelector('.trx')).focus({preventScroll:true})}
 function trPopPlace(){const p=$('trpop');if(!p||p.hidden||TREE_POP==null)return;
   const sheet=matchMedia('(max-width:559px)').matches;p.classList.toggle('sheet',sheet);if(sheet){p.style.left=p.style.top='';return}
   const c=$('treeov').querySelector(`.trcard[data-i="${TREE_POP}"]`);if(!c)return;
@@ -3626,7 +3628,10 @@ function trWire(ov){
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
   /* a drag must not also count as a tap on a card or button */
   stage.addEventListener('click',e=>{if(drag){e.stopPropagation();e.preventDefault();drag=false}},true);
-  stage.addEventListener('wheel',e=>{e.preventDefault();const s=trStage();
+  stage.addEventListener('wheel',e=>{
+    /* over the requirements pop-out the wheel scrolls its list; Ctrl/⌘-wheel still zooms */
+    if(!(e.ctrlKey||e.metaKey)&&e.target.closest&&e.target.closest('#trpop'))return;
+    e.preventDefault();const s=trStage();
     if(e.ctrlKey||e.metaKey)trZoomAt(TREE_VIEW.z*Math.exp(-e.deltaY*.0025),e.clientX-s.l,e.clientY-s.t);
     else{TREE_VIEW.x-=e.deltaX;TREE_VIEW.y-=e.deltaY;trApply()}},{passive:false});
   ov.addEventListener('keydown',e=>{
@@ -3657,9 +3662,9 @@ function treeEl(){
     if(e.target.closest('.trx')){closeTree();return}
     const z=e.target.closest('[data-zoom]');if(z){const s=trStage(),k=z.dataset.zoom;if(k==='fit')trFit();else trZoomAt(TREE_VIEW.z*(k==='in'?1.25:1/1.25),s.w/2,s.h/2);return}
     const inPop=!!e.target.closest('#trpop'),pre=inPop?'#trpop ':'';
-    const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openTree(TREE_OPEN);const b=$('treeov').querySelector(`${pre}[data-mark="${m.dataset.mark}"]`);if(b)b.focus({preventScroll:true});return}
+    const m=e.target.closest('[data-mark]');if(m){toggle(+m.dataset.mark);openTree(TREE_OPEN);trRefocus(`${pre}[data-mark="${m.dataset.mark}"]`);return}
     const c=e.target.closest('[data-card]');if(c){const j=+c.dataset.card;if(PATH_OPEN!=null)closePath();closeTree(()=>showCard(j));return}
-    const pl=e.target.closest('[data-plan]');if(pl){planToggle(+pl.dataset.plan);planChanged();openTree(TREE_OPEN);const b=$('treeov').querySelector(`${pre}[data-plan="${pl.dataset.plan}"]`);if(b)b.focus({preventScroll:true});return}
+    const pl=e.target.closest('[data-plan]');if(pl){planToggle(+pl.dataset.plan);planChanged();openTree(TREE_OPEN);trRefocus(`${pre}[data-plan="${pl.dataset.plan}"]`);return}
     const pm=e.target.closest('[data-pmove]');if(pm){const [j,d]=pm.dataset.pmove.split(':').map(Number);planMove(j,d);planChanged();openTree(TREE_OPEN);const b=$('treeov').querySelector(`[data-pmove="${pm.dataset.pmove}"]`);if(b)b.focus({preventScroll:true});return}
     const pd=e.target.closest('[data-pdel]');if(pd){planToggle(+pd.dataset.pdel);planChanged();openTree(TREE_OPEN);return}
     if(e.target.closest('[data-pclear]')){planClearDone();planChanged();openTree(TREE_OPEN);return}

@@ -319,6 +319,27 @@ check('Esc closes the pop-out first and returns focus to the card', () => {
   } finally { W.eval('closeTree()'); }
 });
 
+/* ---------- Tree requirements review fixes ---------- */
+check('the wheel scrolls the pop-out instead of panning the tree', () => {
+  W.eval('openTree(KEYIDX.tech_cruisers)');
+  try {
+    W.document.querySelector(`#treeov .trcard[data-i="${key('tech_cruisers')}"]`).click();
+    const v0 = W.eval('JSON.stringify(TREE_VIEW)');
+    const ev = new (W.document.defaultView.WheelEvent)('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+    W.document.querySelector('#trpop .trreq').dispatchEvent(ev);
+    assert(!ev.defaultPrevented && W.eval('JSON.stringify(TREE_VIEW)') === v0, 'tree did not pan');
+  } finally { W.eval('closeTree()'); }
+});
+check('removing a goal from the pop-out keeps focus in the tree', () => {
+  W.eval('planKeys().length=0; planToggle(KEYIDX.tech_cruisers); planChanged(); openTree("plan")');
+  try {
+    W.document.querySelector(`#treeov .trcard[data-i="${key('tech_cruisers')}"]`).click();
+    const btn = W.document.querySelector('#trpop [data-plan]'); btn.focus(); btn.click();
+    const a = W.document.activeElement;
+    assert(a && a !== W.document.body && a.closest('#treeov') && !a.closest('[hidden]'), 'focus: ' + (a && (a.className || a.tagName)));
+  } finally { W.eval('closeTree(); planKeys().length=0; commit(); planChanged()'); }
+});
+
 /* ---------- Review fixes: URL hash on the real page ----------
    These run against the real index.html (iframe #live, served over http), because the
    #tree= hash is only used on http(s) pages. They drive the UI like a person would. */
