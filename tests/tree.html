@@ -229,6 +229,17 @@ check('cards show plan tags and On plan only filters', () => {
   } finally { W.eval('planKeys().length=0; commit(); renderBands()'); }
 });
 
+check('narrow-screen Show plan chip tracks the plan and opens it', () => {
+  W.eval('planKeys().length=0; commit(); renderTop()');
+  const chip = () => W.document.getElementById('planBtn2');
+  try {
+    assert(chip() && chip().hidden, 'hidden with no goals');
+    W.eval('planToggle(KEYIDX.tech_titans); planChanged()');
+    assert(!chip().hidden && W.document.getElementById('planN2').textContent === '1', 'count');
+    chip().click(); assert(W.eval('TREE_OPEN') === 'plan', 'opens plan');
+  } finally { W.eval('closeTree(); planKeys().length=0; commit(); renderTop()'); }
+});
+
 /* ---------- Review fixes: URL hash on the real page ----------
    These run against the real index.html (iframe #live, served over http), because the
    #tree= hash is only used on http(s) pages. They drive the UI like a person would. */
